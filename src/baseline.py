@@ -107,3 +107,4 @@ def run(report):
                   warmup=HISTORY-1, incomplete=HORIZON)
     report['stage'] = 'annual_validation'
     report['scores'] = evaluate(rows)
+    return daily, rows  # Reuse the verified, pre-2020 panel in downstream experiments.

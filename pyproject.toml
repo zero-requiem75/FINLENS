@@ -11,3 +11,10 @@ dependencies = [
 
 [tool.uv]
 package = false
+default-groups = ["models"]
+
+[dependency-groups]
+models = [
+    "scikit-learn==1.7.2",
+    "scipy==1.16.3",
+]
