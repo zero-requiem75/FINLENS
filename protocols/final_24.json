@@ -1,0 +1,68 @@
+{
+  "version": "2.4",
+  "decision_date": "2026-12-30",
+  "validation_commit": "a2b922050c199fc8bea4b385f91240cf122bee12",
+  "status": "Internal protocol fixed before first predictive scoring, not externally preregistered",
+  "disclosure": "2020-2025 was previously explored descriptively. The single October 2026 vintage can contain historical revisions.",
+  "data": "Verified value-weighted industry returns. Monthly equal allocations with drift, continuous from 2000. No costs.",
+  "features": [
+    5,
+    21,
+    63
+  ],
+  "target": "Sample standard deviation of t+1 through t+5, times sqrt(252) times 100. Features use the same convention through t.",
+  "training": "Expanding annual refit before each January's first forecast. Start in 2000. Only outcome_end before January 1. Purge five crossing labels. No retuning.",
+  "test_years": [
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025
+  ],
+  "forecast_dates": "Group by origin. Require 63 observed returns and five future returns. Drop incomplete final five. Allow target to cross years inside test.",
+  "models": "Five-session trailing baseline, ordinary least squares with intercept, fixed XGBoost. Floor all forecasts at zero.",
+  "xgb_key": "d2_n120",
+  "xgb_params": {
+    "max_depth": 2,
+    "n_estimators": 120,
+    "objective": "reg:squarederror",
+    "learning_rate": 0.05,
+    "min_child_weight": 20,
+    "subsample": 1.0,
+    "colsample_bytree": 1.0,
+    "reg_lambda": 1.0,
+    "reg_alpha": 0.0,
+    "max_bin": 256,
+    "tree_method": "hist",
+    "device": "cpu",
+    "n_jobs": 1,
+    "random_state": 42
+  },
+  "primary": "Validation leader linear regression minus baseline in pooled paired mean absolute error, annualised percentage points. Negative favours linear.",
+  "secondary": "XGBoost minus baseline and XGBoost minus linear. Report all ties within 1e-9 pp. Comparisons exploratory.",
+  "breakdowns": "Year, calm at or below eligible training median of trailing 21-session risk versus turbulent above, every fifth origin from first test date, February-April 2020 by origin, 2021-2025 by origin. Also report mean signed error forecast minus actual.",
+  "uncertainty": "Paired circular moving-block percentile intervals on chronological absolute loss differences. Sample blocks of consecutive origins with replacement, truncate to original length. Conditional on fitted forecasts. No model refits during resampling.",
+  "block_sizes": [
+    21,
+    5,
+    63
+  ],
+  "primary_block": 21,
+  "draws": 5000,
+  "seed": 42,
+  "percentiles": [
+    2.5,
+    97.5
+  ],
+  "sha256_lf": {
+    "src/baseline.py": "0fcc4e2e89825bf2a8f86b5d3c824805e75beb5dbe09c7acb6d100152f3ae012",
+    "src/boost.py": "2b57588e311b58c5bef689653be1d8094bba3055414c0ddfeb9a511d66970c84",
+    "src/linear.py": "774beeffc05b634f8c5b93f7fc5bb268dbfefa9b85e6d65236b4870b130ddeea",
+    "src/performance.py": "373c3177721ad68672d63b7aa2790e6339e0dcce299751ce57168dc7f3aa0f17",
+    "src/database.py": "5ab951001a6300cfb3d6ae0e67be00442c9b7b06d571e8921a115c934e077967",
+    "sql/baseline_21.sql": "14061e4648e0458cb871c662319fc0bf8749aff326426c2391e252fc31436141",
+    "uv.lock": "0ef8f34923cb689bbf0a2e7d6c05ef56522fc1f344c60a00cc6e8be9b65b02bd",
+    "pyproject.toml": "b685f69cbca891e4908c3b28717f8c8e3f4c5f3d27bef564f9bdac7618c12266"
+  }
+}

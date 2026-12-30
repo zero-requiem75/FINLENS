@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="360" viewBox="0 0 800 360" role="img" aria-labelledby="title">
+<title id="title">2020–2025 annual mean absolute errors in percentage points. Lower is better.</title>
+<rect width="800" height="360" rx="12" fill="#f2f7f9"/>
+<g font-family="DejaVu Sans, sans-serif" fill="#14304a" font-size="14">
+<rect x="24" y="14" width="14" height="14" fill="#5a718d"/><text x="45" y="26" font-weight="bold">Baseline · 7.14 pp</text>
+<rect x="260" y="14" width="14" height="14" fill="#007564"/><text x="281" y="26" font-weight="bold">Linear regression · 6.10 pp</text>
+<rect x="565" y="14" width="14" height="14" fill="#ad4820"/><text x="586" y="26" font-weight="bold">XGBoost · 6.11 pp</text>
+<path d="M83 43V319" stroke="#d4dfe6"/><text x="83" y="343" text-anchor="middle">0</text>
+<path d="M205 43V319" stroke="#d4dfe6"/><text x="205" y="343" text-anchor="middle">3</text>
+<path d="M327 43V319" stroke="#d4dfe6"/><text x="327" y="343" text-anchor="middle">6</text>
+<path d="M449 43V319" stroke="#d4dfe6"/><text x="449" y="343" text-anchor="middle">9</text>
+<path d="M571 43V319" stroke="#d4dfe6"/><text x="571" y="343" text-anchor="middle">12</text>
+<path d="M693 43V319" stroke="#d4dfe6"/><text x="693" y="343" text-anchor="middle">15</text>
+<text x="19" y="70" font-weight="bold">2020</text>
+<rect x="83" y="48" width="494.17" height="9" fill="#5a718d"/><text x="584.17" y="57" font-size="12">12.15</text>
+<rect x="83" y="61" width="444.92" height="9" fill="#007564"/><text x="534.92" y="70" font-size="12">10.94</text>
+<rect x="83" y="74" width="469.70" height="9" fill="#ad4820"/><text x="559.70" y="83" font-size="12">11.55</text>
+<text x="19" y="116" font-weight="bold">2021</text>
+<rect x="83" y="94" width="257.00" height="9" fill="#5a718d"/><text x="347.00" y="103" font-size="12">6.32</text>
+<rect x="83" y="107" width="211.03" height="9" fill="#007564"/><text x="301.03" y="116" font-size="12">5.19</text>
+<rect x="83" y="120" width="204.42" height="9" fill="#ad4820"/><text x="294.42" y="129" font-size="12">5.03</text>
+<text x="19" y="162" font-weight="bold">2022</text>
+<rect x="83" y="140" width="323.18" height="9" fill="#5a718d"/><text x="413.18" y="149" font-size="12">7.95</text>
+<rect x="83" y="153" width="261.71" height="9" fill="#007564"/><text x="351.71" y="162" font-size="12">6.44</text>
+<rect x="83" y="166" width="246.84" height="9" fill="#ad4820"/><text x="336.84" y="175" font-size="12">6.07</text>
+<text x="19" y="208" font-weight="bold">2023</text>
+<rect x="83" y="186" width="192.37" height="9" fill="#5a718d"/><text x="282.37" y="195" font-size="12">4.73</text>
+<rect x="83" y="199" width="154.92" height="9" fill="#007564"/><text x="244.92" y="208" font-size="12">3.81</text>
+<rect x="83" y="212" width="152.48" height="9" fill="#ad4820"/><text x="242.48" y="221" font-size="12">3.75</text>
+<text x="19" y="254" font-weight="bold">2024</text>
+<rect x="83" y="232" width="202.85" height="9" fill="#5a718d"/><text x="292.85" y="241" font-size="12">4.99</text>
+<rect x="83" y="245" width="171.15" height="9" fill="#007564"/><text x="261.15" y="254" font-size="12">4.21</text>
+<rect x="83" y="258" width="163.38" height="9" fill="#ad4820"/><text x="253.38" y="267" font-size="12">4.02</text>
+<text x="19" y="300" font-weight="bold">2025</text>
+<rect x="83" y="278" width="269.65" height="9" fill="#5a718d"/><text x="359.65" y="287" font-size="12">6.63</text>
+<rect x="83" y="291" width="242.00" height="9" fill="#007564"/><text x="332.00" y="300" font-size="12">5.95</text>
+<rect x="83" y="304" width="253.63" height="9" fill="#ad4820"/><text x="343.63" y="313" font-size="12">6.24</text>
+</g></svg>

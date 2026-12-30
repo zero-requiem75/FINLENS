@@ -4,26 +4,28 @@
 
 How much protection did diversification offer during a market shock? When did a simple risk forecast miss by the most? FINLENS investigates both questions using ten US industry portfolios across **6,539 trading sessions from 2000 to 2025**.
 
-[Portfolio findings (PDF)](docs/Phase1_Review.pdf) · [Forecast methodology](docs/Boost_23.md) · [Database diagram](docs/Database_ER.svg) · [Run the tests](#run-the-tests)
+[Portfolio findings (PDF)](docs/Phase1_Review.pdf) · [Forecast methodology](docs/Final_24.md) · [Database diagram](docs/Database_ER.svg) · [Run the tests](#run-the-tests)
 
-## Which model estimated risk most accurately?
+## Did trained models improve on recent volatility?
 
-**Linear regression had the lowest average error across 1,253 validation dates.** It reduced mean absolute error by 10.42% relative to using the previous five sessions alone. Boosted trees also beat the baseline overall, but fell behind regression in four of five years.
+**Linear regression reduced mean absolute error by 14.58%** relative to the five-session baseline across 1,503 forecast dates in 2020–2025. XGBoost reduced it by 14.32%. The two trained models were too close to distinguish reliably.
 
-![Mean absolute error by forecast year. XGBoost led in 2015, linear regression in 2016 through 2018, and the baseline in 2019.](docs/forecast-comparison.svg)
+![Annual forecast errors. Linear regression led in 2020 and 2025. XGBoost led in 2021 through 2024.](docs/final-comparison.svg)
 
-At each close, the models estimate volatility over the next five sessions. Errors are measured in percentage points of annualised volatility. Lower is better.
+Mean absolute error in annualised percentage points. Lower is better.
 
-| Validation sample | Forecasts | Baseline | Linear | XGBoost |
+| Forecast origins | Count | Baseline | Linear | XGBoost |
 |---|---:|---:|---:|---:|
-| 2015–2019 pooled | 1,253 | 5.09 | **4.56** | 4.90 |
-| Calm | 863 | 4.33 | **3.78** | 4.29 |
-| Turbulent | 390 | 6.77 | 6.28 | **6.25** |
-| Every fifth forecast | 251 | 4.93 | **4.51** | 4.87 |
+| 2020–2025 pooled | 1,503 | 7.136 | **6.096** | 6.115 |
+| Calm | 698 | 5.035 | 4.147 | **4.020** |
+| Turbulent | 805 | 8.958 | **7.786** | 7.930 |
+| Every fifth date | 301 | 7.434 | 6.134 | **6.090** |
+| Feb–Apr 2020 | 62 | **21.664** | 23.057 | 25.801 |
+| 2021–2025 | 1,250 | 6.121 | 5.115 | **5.014** |
 
-XGBoost edged regression by just 0.027 points on turbulent dates. Its disadvantage on calm dates was 0.506 points. Each January, the median trailing 21-session volatility in eligible training history set the threshold. The small subgroup advantage does not establish a reliable benefit.
+The baseline beat both trained models during February–April 2020. Even the lowest average miss in this window exceeded 21 points. That matters for anyone relying on a risk estimate during a shock.
 
-Adjacent outcomes share four returns. Taking every fifth forecast removes this overlap, although errors may still be correlated. The target is noisy and says nothing about the direction of returns.
+The approximate 95% interval for XGBoost error minus regression error ran from −0.19 to +0.29 points. The ranking also reversed when using every fifth forecast to remove overlap. We retain linear regression as the simpler reference model selected during validation. [See the yearly scores, uncertainty checks and limitations](docs/Final_24.md).
 
 ## Did diversification soften the 2020 decline?
 
@@ -51,10 +53,10 @@ All three started at 100 at the final close of 2019. Each industry uses value-we
 
 ## Forecast protocol and project status
 
-- **Completed through milestone 2.3.** The continuous basket starts in 2000. The baseline uses sessions *t−4* through *t* and the outcome uses *t+1* through *t+5*. Both use sample standard deviation × √252 × 100.
+- **Completed through milestone 2.4.** The continuous basket starts in 2000. The baseline uses sessions *t−4* through *t* and the outcome uses *t+1* through *t+5*. Both use sample standard deviation × √252 × 100.
 - **Validation.** Start with 2000–2014 history and expand annually through 2015–2019. Exclude the five training origins whose outcomes cross each January cutoff. Require 63 sessions of history to keep the forecast dates comparable with future models. No validation outcome reaches 2020.
-- **Model comparison.** [Linear regression](docs/Linear_22.md) and [XGBoost](docs/Boost_23.md) use trailing 5-, 21- and 63-session volatility. The initial tree configuration was fixed. Later choices used only earlier completed validation outcomes.
-- **Final evaluation.** Freeze model choices before annual scoring on 2020–2025. Those years have already appeared in descriptive analysis. Forecast evaluation on them remains pending.
+- **Model comparison.** [Linear regression](docs/Linear_22.md) and [XGBoost](docs/Final_24.md) use trailing 5-, 21- and 63-session volatility. The initial tree configuration was fixed. Later choices used only earlier completed validation outcomes.
+- **Final evaluation.** [The frozen protocol](protocols/final_24.json) uses annual refits with completed labels and a fixed depth-two, 120-tree XGBoost configuration. The 2020–2025 years were seen descriptively before predictive evaluation. No test outcomes were used to tune settings. [Validation results](docs/Boost_23.md) are reported separately.
 
 ## Run the tests
 
@@ -67,9 +69,10 @@ uv run --locked python -I tests/performance_checks.py
 uv run --locked python -I tests/baseline_checks.py
 uv run --locked python -I tests/linear_checks.py
 uv run --locked python -I tests/boost_checks.py
+uv run --locked python -I tests/final_checks.py
 ```
 
-Each of the four scripts prints a success message. The tests check portfolio arithmetic, calendar gaps, year boundaries and whether changing future observations alters an earlier prediction. Reproducing the historical scores requires the matching private snapshot.
+Each of the five scripts prints a success message. The tests check portfolio arithmetic, calendar gaps, year boundaries and whether changing future observations alters an earlier prediction. Reproducing the historical scores requires the matching private snapshot.
 
 <details>
 <summary>Reproduce the historical analysis with authorised local data</summary>
@@ -79,10 +82,10 @@ Each of the four scripts prints a success message. The tests check portfolio ari
 With the verified Phase 1 database, original archives, cleaning report and local progress log in place, run from the project root.
 
 ```sh
-uv run --locked python -I tools/phase2_3.py
+uv run --locked python -I tools/phase2_4.py
 ```
 
-The validation memo is written to `reports/boost_23/memo.html`. Each milestone run replaces `reports/latest/RESULTS.zip`. Check the milestone and status before using its results. The optional Phase 1 replay below also replaces this ZIP.
+The test memo is written to `reports/final_24/memo.html`. Keep the dated predictions in that folder private. Each milestone run replaces `reports/latest/RESULTS.zip`. Check the milestone and status before using its results. The optional Phase 1 replay below also replaces this ZIP.
 
 ### Fresh setup
 
@@ -105,6 +108,7 @@ The validation memo is written to `reports/boost_23/memo.html`. Each milestone r
 | Run baseline validation | `uv run --locked python -I tools/phase2_1.py` |
 | Validate linear regression | `uv run --locked python -I tools/phase2_2.py` |
 | Compare all three models | `uv run --locked python -I tools/phase2_3.py` |
+| Replay final evaluation | `uv run --locked python -I tools/phase2_4.py` |
 
 Open `reports/eda_15/index.html` and `reports/performance_16/index.html` locally. The performance explorer embeds daily observations. Keep these files, the database, source archives and generated reports out of Git.
 
