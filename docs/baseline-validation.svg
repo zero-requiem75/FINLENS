@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 354" width="900" height="354" role="img" aria-labelledby="title desc">
+<title id="title">Average absolute forecast error by year</title>
+<desc id="desc">Five-session volatility baseline. Lowest in 2017 at 3.32 percentage points and highest in 2018 at 6.33. The pooled error was 5.09 percentage points.</desc>
+<rect width="900" height="354" fill="#10243a" rx="14"/>
+<g font-family="DejaVu Sans, sans-serif" fill="#f3f8fb">
+<text x="32" y="41" font-weight="bold" font-size="23">Five-session volatility forecast</text>
+<text x="32" y="69" font-size="16" fill="#bdcedd">Mean absolute error in percentage points · Lower is better</text>
+<text x="865" y="40" text-anchor="end" fill="#80e5cc" font-size="20" font-weight="bold">5.09 pp overall</text>
+<text x="865" y="69" text-anchor="end" font-size="16" fill="#bdcedd">1,253 forecasts</text>
+<path d="M106 100V303" stroke="#344b5f"/><text x="106" y="327" text-anchor="middle" font-size="14" fill="#bdcedd">0</text>
+<path d="M191 100V303" stroke="#344b5f"/><text x="191" y="327" text-anchor="middle" font-size="14" fill="#bdcedd">1</text>
+<path d="M276 100V303" stroke="#344b5f"/><text x="276" y="327" text-anchor="middle" font-size="14" fill="#bdcedd">2</text>
+<path d="M361 100V303" stroke="#344b5f"/><text x="361" y="327" text-anchor="middle" font-size="14" fill="#bdcedd">3</text>
+<path d="M446 100V303" stroke="#344b5f"/><text x="446" y="327" text-anchor="middle" font-size="14" fill="#bdcedd">4</text>
+<path d="M531 100V303" stroke="#344b5f"/><text x="531" y="327" text-anchor="middle" font-size="14" fill="#bdcedd">5</text>
+<path d="M616 100V303" stroke="#344b5f"/><text x="616" y="327" text-anchor="middle" font-size="14" fill="#bdcedd">6</text>
+<path d="M701 100V303" stroke="#344b5f"/><text x="701" y="327" text-anchor="middle" font-size="14" fill="#bdcedd">7</text>
+<text x="32" y="127" font-size="17">2015</text>
+<rect x="106" y="111" height="20" width="525.85" fill="#64d5bf" rx="3"/>
+<text x="643.85" y="127" font-weight="bold" font-size="17">6.19</text>
+<text x="865" y="127" text-anchor="end" font-size="15" fill="#bdcedd">252 forecasts</text>
+<text x="32" y="167" font-size="17">2016</text>
+<rect x="106" y="151" height="20" width="406.15" fill="#64d5bf" rx="3"/>
+<text x="524.15" y="167" font-weight="bold" font-size="17">4.78</text>
+<text x="865" y="167" text-anchor="end" font-size="15" fill="#bdcedd">252 forecasts</text>
+<text x="32" y="207" font-size="17">2017</text>
+<rect x="106" y="191" height="20" width="282.46" fill="#64d5bf" rx="3"/>
+<text x="400.46" y="207" font-weight="bold" font-size="17">3.32</text>
+<text x="865" y="207" text-anchor="end" font-size="15" fill="#bdcedd">251 forecasts</text>
+<text x="32" y="247" font-size="17">2018</text>
+<rect x="106" y="231" height="20" width="538.31" fill="#64d5bf" rx="3"/>
+<text x="656.31" y="247" font-weight="bold" font-size="17">6.33</text>
+<text x="865" y="247" text-anchor="end" font-size="15" fill="#bdcedd">251 forecasts</text>
+<text x="32" y="287" font-size="17">2019</text>
+<rect x="106" y="271" height="20" width="408.85" fill="#64d5bf" rx="3"/>
+<text x="526.85" y="287" font-weight="bold" font-size="17">4.81</text>
+<text x="865" y="287" text-anchor="end" font-size="15" fill="#bdcedd">247 forecasts</text>
+</g></svg>
