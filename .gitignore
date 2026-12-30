@@ -1,0 +1,26 @@
+.venv/
+data/
+reports/
+*.zip
+*.duckdb*
+.env*
+__pycache__/
+setup_status.txt
+
+# FINLENS local artifacts and private sources
+.venv/
+__pycache__/
+*.py[cod]
+.env*
+*.key
+*.pem
+.vscode/
+data/
+reports/
+*.csv
+*.zip
+*.parquet
+*.duckdb*
+*.log
+**/index.html
+docs/FINLENS_Progress*.md

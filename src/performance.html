@@ -1,0 +1,127 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>FINLENS / Performance</title>
+<style>
+*{box-sizing:border-box}body{background:#0c131b;color:#e6edf4;font:14px/1.5 system-ui;margin:0;font-variant-numeric:tabular-nums;color-scheme:dark}main,.wrap{width:min(1400px,95%);margin:auto}header{border-bottom:1px solid #30404c}.row,.wrap,.controls,.key{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.wrap,.row{justify-content:space-between}.wrap{padding:13px 0}.brand{font:bold 19px system-ui;letter-spacing:2px}.brand span{color:#60e2c4}small,footer,label,.sub{color:#a2b5c4;font-size:12px}h1{font-size:clamp(22px,3vw,32px);letter-spacing:-1.2px;margin:0}h2{font-size:17px;margin:0}section{padding:19px 0 13px}.controls{gap:6px}button,input,select{font:inherit;color:inherit;background:#141f29;padding:7px 10px;border:1px solid #344653;border-radius:4px;cursor:pointer}button:hover,button.active{border-color:#55cdb7;color:#78ead3}label select{color:#edf4fa}button,input{font-size:13px}.toolbar{padding:12px 0;border-block:1px solid #2c3944}.key{gap:7px}.dash{display:inline-block;width:21px;vertical-align:middle;border-top:3px solid}#chart{width:100%;display:block;touch-action:pan-y;cursor:crosshair;min-width:820px}svg text{font:12px system-ui;fill:#9db0bf}svg .value{font:600 13px monospace}#tip{position:absolute;pointer-events:none;z-index:2;background:#142432f5;padding:10px 14px;box-shadow:0 4px 22px #0007;border:1px solid #516678;border-radius:5px;font:13px/1.8 monospace;min-width:218px;white-space:pre}#readout{border-left:3px solid #56d6b8;background:#14252e;padding:12px 16px;color:#d7e8ee;margin-bottom:16px}table{width:100%;border-collapse:collapse;text-align:right;white-space:nowrap;font-size:13px}th,td{padding:9px 11px;border-bottom:1px solid #24333f}th{text-align:right;color:#a4b5c6;font-size:12px;font-weight:500}tr>*:first-child{text-align:left}tr.chosen{background:#15232f}tr:hover{background:#1c2d3c}.scroll{overflow:auto}details,footer{margin:22px 0;color:#a6bbca}summary{cursor:pointer}a{color:#79dace}footer{border-top:1px solid #32414d;padding-top:15px}.metric{color:#e1eaf1}#err{color:#ffb38c}#legend{padding:13px 0}.compact{font-family:monospace;color:#85d2bd;font-size:12px}#reset{background:none}.chartbox{position:relative}#hint{margin-bottom:10px}
+@media(max-width:700px){body{font-size:13px}.wrap{gap:5px}.controls{flex-wrap:wrap}input{max-width:145px}.toolbar{gap:10px}#legend{gap:9px}.key{flex-wrap:nowrap}section{padding-top:12px}}
+</style>
+<header><div class="wrap"><div class="brand">FIN<span>LENS</span></div><small>RESEARCH &nbsp; / &nbsp; 01.06 &nbsp; · &nbsp; US INDUSTRIES</small><div class="compact">LOCAL ONLY &nbsp; / &nbsp; 31 DEC 2025</div></div></header>
+<main><section class="row"><div><h1>Growth &amp; drawdown</h1><div id="caption" class="sub"></div></div><div id="presets" class="controls"></div></section>
+<div class="row toolbar"><div class="controls"><label>From <input type="date" id="start" min="2000-01-03" max="2025-12-31"></label><label> To <input type="date" id="end" min="2000-01-03" max="2025-12-31"></label><button id="apply">Apply</button><button id="reset">Reset</button></div><small>Drag to select dates · Double-click to undo zoom</small></div>
+<div id="err" role="alert"></div><div id="legend" class="row"></div>
+<div class="scroll"><div class="chartbox"><svg id="chart" role="img" aria-label="Growth from 100 and percentage drawdown for three portfolios, linked by trading session" viewBox="0 0 1160 470"></svg><div id="tip" hidden></div></div></div>
+<div id="readout"></div>
+<div class="row"><h2>All ten industries + basket</h2><label>Rank by <select id="sort"><option value="gain">Highest return</option><option value="dd">Smallest drawdown</option><option value="vol">Lowest volatility</option></select></label></div>
+<div id="hint" class="sub">Recovery is measured from the worst trough to the first close back at the prior peak within this window.</div>
+<div class="scroll"><table><thead><tr><th>Portfolio</th><th>End value</th><th>Return</th><th>Max drawdown</th><th>Volatility / yr</th><th>Peak</th><th>Trough</th><th>Recovered</th><th>Sessions</th></tr></thead><tbody id="rank"></tbody></table></div>
+<details><summary>Calculation rules and source limitations</summary>
+<p>Dates select the daily returns included. All lines start at 100 at the preceding close. For the first available session the start is a synthetic baseline. A range change resets all peaks and basket weights. The basket invests 10% in each industry, lets weights drift, then restores equal weights after each month’s last close for the next session. This is a constructed comparison portfolio. No transaction costs, tax, leverage or currency conversion.</p>
+<p>Drawdown = value / highest value so far − 1. Peak dates use the last matching high before the first deepest trough. Volatility uses the sample standard deviation of daily returns times √252. The recovery column only considers dates visible in the selected window. Equal results share a rank.</p>
+<p>The source assigns more weight to larger firms within each industry. Technology denotes business equipment, computers, software and electronics. The daily data differ from published monthly data beyond rounding in 34 industry-months. Cause unresolved. Keep this page private because it embeds the daily inputs.</p></details>
+<footer><a href="https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html">Kenneth R. French Data Library</a> · 10 Industry Portfolios (Daily) · October 2026 vintage · 3 Jan 2000 – 31 Dec 2025 · Historical research only</footer></main>
+<script>
+const D=__LOCAL_DATA__, $=x=>document.getElementById(x),codes=D.codes,N=D.names,dates=D.dates,colors=['#61e4c4','#ffb16e','#9baeff'],styles=['','9 4','3 3'],chart=$('chart'),tip=$('tip');
+const fmt=(v,k=2)=>v.toFixed(k).replace('-','−'),pct=v=>fmt(v)+'%',longDate=d=>d==='Start'?d:new Date(d+'T00:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
+const presets={'2020':['2020-01-01','2020-12-31'],'2008':['2008-01-01','2008-12-31'],'2022':['2022-01-01','2022-12-31'],'Full period':[dates[0],dates.at(-1)]};
+let selected=[4,8,10],days,lines,historyList=[],anchor=null,move,range;
+function measure(p,i){
+ let peak=100,top=0,worst=0,t=0,q=0,total=0,r=[],dd=[0];
+ for(let j=1;j<p.length;j++){
+  let z=p[j]/p[j-1]-1;total+=z;r.push(z);
+  if(p[j]>=peak){peak=p[j];top=j}
+  let loss=(p[j]/peak-1)*100;dd.push(loss);
+  if(loss<worst){worst=loss;t=j;q=top}
+ }
+ let rec=t?p.findIndex((v,j)=>j>t&&v>=p[q]-1e-10):-1;
+ return {i,p,loss:dd,dd:worst,gain:p.at(-1)-100,vol:100*Math.sqrt(252*r.reduce((a,b)=>a+(b-total/r.length)**2,0)/(r.length-1)),t,q,rec}
+}
+function compute(a,b){
+ days=[dates[a-1]||'Start',...dates.slice(a,b+1)];
+ let p=codes.map(()=>[100]),w=Array(10).fill(10);
+ for(let j=a;j<=b;j++){
+  if(j>a&&dates[j].slice(0,7)!==dates[j-1].slice(0,7))w.fill(p[10].at(-1)/10);
+  D.returns[j].forEach((r,i)=>{p[i].push(p[i].at(-1)*(1+r));w[i]*=1+r});
+  p[10].push(w.reduce((u,v)=>u+v,0))
+ }
+ lines=p.map(measure)
+}
+function rank(){
+ let k=$('sort').value, sorted=[...lines].sort((a,b)=>(b[k]-a[k])*(k==='vol'?-1:1)),n=0;
+ $('rank').innerHTML=sorted.map((s,j)=>{
+ if(!j||Math.abs(s[k]-sorted[j-1][k])>1e-9)n=j+1;
+ let color=colors[selected.indexOf(s.i)];
+ return '<tr class="'+(color?'chosen':'')+'"><td style="color:'+(color||'inherit')+'">'+n+' &nbsp; '+N[s.i]+'</td><td>'+fmt(s.p.at(-1))+'</td><td>'+pct(s.gain)+'</td><td>'+pct(s.dd)+'</td><td>'+pct(s.vol)+'</td><td>'+(s.t?days[s.q]:'—')+'</td><td>'+(s.t?days[s.t]:'—')+'</td><td>'+(s.rec>=0?days[s.rec]:s.t?'Not by end':'—')+'</td><td>'+(s.rec>=0?s.rec-s.t:'—')+'</td></tr>'
+ }).join('')
+}
+function render(){
+ let s=selected.map(i=>lines[i]),len=days.length-1;
+ $('legend').innerHTML=s.map((l,k)=>'<div class="key"><svg width="24" height="8"><path d="M0 4H24" stroke="'+colors[k]+'" stroke-width="3" stroke-dasharray="'+styles[k]+'"/></svg>'+(k===2?'Ten-industry basket':'<select aria-label="Industry '+(k+1)+'" onchange="selected['+k+']=+this.value;render()">'+N.slice(0,10).map((n,i)=>'<option value="'+i+'" '+(l.i===i?'selected':'')+(selected[1-k]===i?' disabled':'')+'>'+n+'</option>').join('')+'</select>')+'<strong style="color:'+colors[k]+'">'+(l.gain>0?'+':'')+pct(l.gain)+'</strong></div>').join('');
+ $('caption').textContent=longDate(days[1])+' – '+longDate(days.at(-1))+'  ·  '+len.toLocaleString('en-US')+' sessions  ·  Base 100 at '+longDate(days[0]);
+ let best=Math.max(...s.map(o=>o.gain)),winners=s.filter(o=>Math.abs(o.gain-best)<1e-9),worst=Math.min(...s.map(o=>o.dd)),deepest=s.filter(o=>Math.abs(o.dd-worst)<1e-9).map(o=>N[o.i]).join(" and ");
+ let better=lines.slice(0,10).filter(o=>o.dd<lines[10].dd-1e-9).length,tied=lines.slice(0,10).filter(o=>Math.abs(o.dd-lines[10].dd)<=1e-9).length;
+ $('readout').textContent=(winners.length>1?'Return tie at '+pct(best)+' for '+winners.map(o=>N[o.i]).join(', '):N[winners[0].i]+' led these three at '+pct(best)+'. Its maximum drawdown was '+pct(winners[0].dd)+(Math.abs(winners[0].dd-worst)<1e-9?', also the deepest loss among the three':', a loss '+fmt(winners[0].dd-worst)+' percentage points smaller than the deepest decline ('+deepest+')'))+'. The basket fell less from peak to trough than '+better+' of 10 industries'+(tied?' ('+tied+' tied)':'')+'.';
+ let x=j=>60+968*j/len,svg='',yy=[];
+ let tick=(a,b,t,extra='')=>'<text x="'+a+'" y="'+b+'" '+extra+'>'+t+'</text>';
+ let guide=(a,b,u,v,col='#243441')=>'<path d="M'+a+' '+b+'L'+u+' '+v+'" stroke="'+col+'"/>';
+ let step=Math.max(1,Math.ceil(len/7));
+ for(let j=0;j<len-Math.max(.1,len*.095);j+=step){
+  svg+=guide(x(j),34,x(j),435)+tick(x(j),458,days[j],'text-anchor="middle"')
+ }
+ svg+=tick(x(len),458,days[len],'text-anchor="middle"');
+ ['p','loss'].forEach((field,k)=>{
+  let a=k?300:34,b=k?435:252,lo=Math.min(...s.map(o=>Math.min(...o[field]))),hi=Math.max(...s.map(o=>Math.max(...o[field]))),span=Math.max(hi-lo,0.1);
+  lo-=.06*span;if(!k)hi+=.06*span;
+  let y=v=>a+(hi-v)*(b-a)/(hi-lo);yy.push(y);
+  svg+=tick(4,a-15,k?'DRAWDOWN   /   %':'GROWTH   /   BASE 100','style="font-weight:650;letter-spacing:1.5px"');
+  for(let j=0;j<=4;j++){
+   let val=hi-(hi-lo)*j/4,t=y(val);
+   svg+=guide(60,t,1028,t)+tick(51,t+4,fmt(val,span<4?2:span<100?1:0)+(k?'%':''),'text-anchor="end"')
+  }
+  svg+=guide(60,y(k?0:100),1028,y(k?0:100),'#607180');
+  let labels=[];
+  s.forEach((o,i)=>{
+   let arr=o[field],keep=[];
+   // At long horizons retain each screen column's endpoints and extrema.
+   for(let j=0;j<=len;){
+    let end=j,low=j,high=j;
+    while(end<len && Math.floor(x(end+1))===Math.floor(x(j))){
+     end++;if(arr[end]<arr[low])low=end;if(arr[end]>arr[high])high=end;
+    }
+    keep.push(...new Set([j,Math.min(low,high),Math.max(low,high),end]));j=end+1
+   }
+   let path=keep.map(j=>(j?'L':'M')+x(j).toFixed(2)+' '+y(arr[j]).toFixed(2)).join('');
+   svg+='<path d="'+path+'" fill="none" stroke="'+colors[i]+'" stroke-width="1.9" stroke-dasharray="'+styles[i]+'"/>';
+   labels.push({v:y(arr[len]),i,text:codes[o.i]+' '+fmt(arr[len])+(k?'%':'')})
+  });
+  labels.sort((u,v)=>u.v-v.v);let last=a-19;
+  labels.forEach(o=>{o.y=last=Math.max(o.v,last+19)});
+  for(let j=2;j>=0;j--){let o=labels[j];o.y=Math.min(o.y,j===2?b:labels[j+1].y-19);svg+=guide(1028,o.v,1041,o.y,colors[o.i])+tick(1046,o.y+4,o.text,'class="value" style="fill:'+colors[o.i]+'"')}
+ });
+ chart.innerHTML=svg+'<g id="cursor"></g>';rank();tip.hidden=true;
+ move=j=>{
+  let marks=guide(x(j),30,x(j),435,'#b5cfdb');
+  s.forEach((o,k)=>['p','loss'].forEach((f,g)=>marks+='<circle cx="'+x(j)+'" cy="'+yy[g](o[f][j])+'" r="3.5" fill="'+colors[k]+'"/>'));
+  if(anchor!==null)marks+='<rect x="'+Math.min(x(j),x(anchor))+'" y="30" width="'+Math.abs(x(j)-x(anchor))+'" height="405" fill="#a1bff5" opacity=".17"/>';
+  $('cursor').innerHTML=marks;
+  tip.textContent=longDate(days[j])+'\n             Value     Drawdown\n'+s.map(o=>codes[o.i].padEnd(8)+fmt(o.p[j]).padStart(10)+pct(o.loss[j]).padStart(12)).join('\n');
+  tip.hidden=false;tip.style.left=(x(j)*chart.clientWidth/1160+(j>len*.55?-tip.offsetWidth-16:16))+'px';tip.style.top='18%';
+ }
+}
+function setRange(start,end,push=true){
+ let a=dates.findIndex(d=>d>=start),b=dates.findLastIndex(d=>d<=end);
+ if(!start||!end||a<0||b-a<1||start<dates[0]||end>dates.at(-1)){$('err').textContent='Choose at least two trading days between 3 Jan 2000 and 31 Dec 2025.';return}
+ if(push&&range)historyList.push(range);range=[start,end];$('start').value=start;$('end').value=end;$('err').textContent='';
+ for(let btn of $('presets').children)btn.className=presets[btn.textContent].join()===range.join()?'active':'';
+ compute(a,b);render()
+}
+function position(e){let b=chart.getBoundingClientRect();return Math.max(0,Math.min(days.length-1,Math.round(((e.clientX-b.left)/b.width*1160-60)/968*(days.length-1))))}
+chart.onpointermove=e=>move(position(e));
+chart.onpointerdown=e=>{anchor=position(e);chart.setPointerCapture(e.pointerId);move(anchor)};
+chart.onpointerup=e=>{let j=position(e),a=anchor;anchor=null;if(a!==null&&Math.abs(j-a)>=2)setRange(days[Math.min(a,j)+1],days[Math.max(a,j)]);else move(j)};
+chart.onpointercancel=()=>{anchor=null;tip.hidden=true;$('cursor').innerHTML=''};
+chart.onpointerleave=()=>{if(anchor===null){tip.hidden=true;$('cursor').innerHTML=''}};
+chart.ondblclick=()=>{if(historyList.length)setRange(...historyList.pop(),false)};
+$('apply').onclick=()=>setRange($('start').value,$('end').value);
+$('sort').onchange=rank;
+$('reset').onclick=()=>{historyList=[];selected=[4,8,10];$('sort').value='gain';setRange(...presets['2020'],false)};
+for(let key of ['2008','2020','2022','Full period']){let b=document.createElement('button');b.textContent=key;b.onclick=()=>setRange(...presets[key]);$('presets').appendChild(b)}
+$('reset').click()
+</script></html>

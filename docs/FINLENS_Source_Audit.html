@@ -1,0 +1,20 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>FINLENS | Source audit</title>
+<style>body{font:16px/1.45 system-ui;color:#153048;max-width:720px;margin:4% auto;padding:0 4%}
+header{letter-spacing:2px;font-size:12px;color:#09685f;border-top:5px solid;padding-top:12px}
+h1{line-height:1.14}h2{font-size:19px;margin-top:1.3em}b{float:right}
+footer{border-top:1px solid #adbcca;padding-top:10px;font-size:13px}a{color:#00635a}
+@media print{body{font-size:11pt;margin:0}*{print-color-adjust:exact}}</style>
+<header>FINLENS &nbsp; / &nbsp; 01.02 &nbsp; / &nbsp; 2026-12-29 UTC &nbsp; / &nbsp; PASS</header>
+<h1>Can rounding explain the June 2000 telecom gap?</h1>
+<p>Rounding alone cannot explain this gap. The chart compares the absolute difference between the published monthly return and the return reconstructed from 22 daily observations with a conservative rounding limit.</p>
+<p>Observed difference <b>0.8417 pp</b></p><div style="background:#edf1f5"><div style="height:18px;background:#153a5b;width:100.0%"></div></div><p>Maximum allowed by rounding (upper bound) <b>0.1184 pp</b></p><div style="background:#edf1f5"><div style="height:18px;background:#098779;width:14.063339083655304%"></div></div>
+<p><small>Both bars start at zero. One pp is one percentage point.</small></p>
+<h2>Evidence across ten US industries, 2000–2025</h2>
+<p>Across 3,120 value-weighted industry-months, 86 gaps reached 0.05 pp. In 34 cases the ranges allowed by rounding did not overlap. The median absolute gap was 0.0108 pp. The largest was 0.8417 pp (Telcm, 200006).</p>
+<h2>How we checked</h2>
+<p>Assuming nearest-hundredth rounding, we shifted each daily percentage down and up by 0.005 pp and compounded both paths. We compared this interval with the published month ±0.005 pp. The chart uses the larger daily-path deviation plus the monthly allowance.</p>
+<h2>Decision and limitation</h2>
+<p>Use daily observations consistently for FINLENS. Keep published months as independent calculations for comparison. The provider assigns industries each June. Its notes do not establish the cause of this gap. Matching 6,539 sessions with another file from the same provider cannot detect shared omissions.</p>
+<footer>Source &nbsp; Kenneth R. French Data Library · CRSP 202610 ·
+<a href="https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html">Data and methodology</a> ·
+<a href="https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/Data_Library/det_10_ind_port.html">Industry construction</a></footer></html>

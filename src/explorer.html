@@ -1,0 +1,67 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FINLENS · Industry explorer</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f6;color:#142e42;font:15px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}main,header>div,nav{width:min(1160px,94%);margin:auto}
+header{background:#102d40;color:white;padding:18px 0 26px}header>div:first-child,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{font-weight:850;letter-spacing:2px;font-size:18px}.brand span{color:#76d6bc}small,.meta{font-size:12px;letter-spacing:.5px;color:#566d7d}header .meta{color:#bcd4df}h1{font-size:clamp(26px,3vw,40px);letter-spacing:-1.3px;margin:21px 0 0;line-height:1.2}header p{margin:7px 0 0;color:#cee0e7}nav{display:flex;gap:24px;overflow:auto}
+button,select{font:inherit;cursor:pointer;color:inherit;background:white;border:1px solid #cad5dc;padding:7px 12px;border-radius:6px}
+nav button{background:none;border:none;border-radius:0;padding:15px 2px 12px;font-size:14px;font-weight:600;white-space:nowrap;border-bottom:3px solid transparent}nav button.active{color:#006856;border-color:#007c69}
+section,article{background:white;border:1px solid #dce3e6;border-radius:12px;padding:22px;min-width:0;margin:16px 0}
+.grid{display:grid;grid-template-columns:1.45fr 1fr;gap:16px}.grid article{margin:0}h2,h3{line-height:1.25;margin:0 0 7px;letter-spacing:-.5px}h2{font-size:23px}h3{font-size:18px}p{margin:5px 0 12px}.callout{padding:12px 16px;background:#edf7f4;border-left:3px solid #0c8372;margin:16px 0 0}.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:20px 0}.metrics b{display:block;font-size:24px}.metrics>div{border-left:2px solid #d4dee3;padding-left:12px}.scroll{overflow:auto}table{border-collapse:collapse;width:100%;text-align:right;white-space:nowrap;font-size:14px}th,td{padding:9px 10px;border-bottom:1px solid #e7edef}th{color:#486173;font-size:12px;font-weight:650}tr>*:first-child{text-align:left}tbody tr:hover,.sel{background:#ecf6f3}td button{font-weight:650;border:0;padding:0;background:none;color:#006b60;text-decoration:underline;text-underline-offset:3px}
+svg{display:block;width:100%;height:auto;overflow:visible}svg text{fill:#4b6273;font:12px system-ui}svg rect:hover{stroke:#102d40;stroke-width:1.5px}.rank{display:grid;grid-template-columns:62px 1fr 72px;gap:9px;align-items:center;margin:7px 0;font-size:14px}.rank i{display:block;height:16px;background:#63899d}.rank span{background:#f1f4f6}.rank b{text-align:right;font-size:13px}.heat{border-collapse:separate;border-spacing:3px;min-width:720px}.heat td{padding:0;height:40px;text-align:center}.heat td button{width:100%;height:100%;text-decoration:none;color:inherit;font-size:14px}.heat th{text-align:center}.heat tr th:first-child{text-align:left}.heat td:hover{outline:2px solid #162b39}footer,details{color:#526979;font-size:13px;margin:20px 0}summary{font-weight:700;cursor:pointer}footer{padding:14px 0;border-top:1px solid #cdd8df}a{color:#00675d}
+@media(max-width:800px){.grid{grid-template-columns:1fr}.metrics{grid-template-columns:repeat(2,1fr)}section,article{padding:15px}nav{gap:16px}.metrics b{font-size:20px}select{max-width:100%}header .meta{font-size:11px}.scroll svg{min-width:510px}}
+</style>
+<header><div><div class="brand">FIN<span>LENS</span></div><div class="meta">RESEARCH &nbsp; / &nbsp; 01.05 &nbsp; · &nbsp; OCT 2026 VINTAGE</div></div>
+<div><h1>US industry returns</h1><p>2000–2025 &nbsp; · &nbsp; 10 value-weighted portfolios &nbsp; · &nbsp; 6,539 common trading days</p></div></header>
+<nav id="tabs"></nav>
+<main><div id="panel"></div>
+<details><summary>Methods and limitations</summary>
+<p>All calculations use the same daily value-weighted observations. The mean is arithmetic. Daily dispersion is the sample standard deviation with divisor n − 1. Each annual return is 100 × [product of (1 + daily percentage / 100) − 1]. Pearson correlations use aligned dates. All rankings use unrounded values before display.</p>
+<p>Histogram intervals include the left endpoint and exclude the right. The two tails pool values below −6% and at or above +6%. The outlier rule uses linearly interpolated quartiles for each industry over the full period. No observations were removed. The 5% screen is a descriptive choice. Full-period flags and rankings are excluded from predictive model fitting.</p>
+<p>Annual results use compounded daily data. Across the prior monthly audit, 34 comparisons exceeded the assumed rounding bounds. The cause remains open. Source calendar and industry data come from the same provider.</p></details>
+<footer>Source &nbsp; <a href="https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html">Kenneth R. French Data Library</a> · 10 Industry Portfolios (Daily) · Historical research portfolios · Last observation 31 Dec 2025</footer></main>
+<script>
+const d=__SUMMARY__, c=d.codes, names=d.labels, stats=d.stats;
+const $=id=>document.getElementById(id),fmt=(x,k=2)=>x.toFixed(k).replace('-','−'),pct=(x,k=2)=>fmt(x,k)+'%',sum=a=>a.reduce((x,y)=>x+y,0);
+let tab=0,ind=1,yr=20;
+const titles=['Daily distributions','Annual returns','Correlations','Extreme moves'];
+const opts=(a,v)=>a.map((n,i)=>'<option value="'+i+'" '+(i==v?'selected':'')+'>'+n+'</option>').join('');
+const box=(label,x)=>'<div><small>'+label+'</small><b>'+x+'</b></div>';
+function rows(arr,k=2,suf='%',focus=ind){
+ let max=Math.max(...arr.map(Math.abs)),low=Math.min(0,...arr),high=Math.max(0,...arr),span=(high-low)||1;
+ return c.map((code,i)=>i).sort((a,b)=>arr[b]-arr[a]).map(i=>{
+ let left=100*(Math.min(arr[i],0)-low)/span,bar=100*Math.abs(arr[i])/span;
+ return '<div class="rank"><span style="background:none">'+c[i]+'</span><span style="position:relative"><i style="margin-left:'+left+'%;width:'+bar+'%;background:'+(arr[i]<0?'#bd663b':i===focus?'#007967':'#668ca1')+'"></i><i style="position:absolute;width:1px;top:0;left:'+(-low/span*100)+'%;background:#314c5e"></i></span><b>'+fmt(arr[i],k)+suf+'</b></div>'}).join('')
+}
+function table(){
+return '<section><h3>Daily statistics by industry</h3><p class="meta">Select an industry code to see its distribution. All figures except the final two counts are percentages.</p><div class="scroll"><table><thead><tr><th>Industry</th><th>Mean</th><th>Median</th><th>Std. dev.</th><th>Minimum</th><th>Maximum</th><th>|Move| ≥ 5%</th><th>IQR flags</th></tr></thead><tbody>'+c.map((code,i)=>{
+let s=stats[code];return '<tr class="'+(i===ind?'sel':'')+'"><td><button onclick="choose('+i+')">'+code+'</button> &nbsp; '+names[i]+'</td>'+[s.mean_pct,s.median_pct,s.sd_pct,s.min_pct,s.max_pct].map(n=>'<td>'+fmt(n,3)+'</td>').join('')+'<td>'+s.large_moves+'</td><td>'+s.iqr_flags+'</td></tr>'}).join('')+'</tbody></table></div></section>'
+}
+function choose(i){ind=i;tab=0;render();window.scrollTo(0,0)}
+function hist(i){
+ let a=d.hist[i],max=Math.ceil(Math.max(...d.hist.flat())/400)*400,svg='';
+ for(let j=0;j<=4;j++){let y=235-j*51;svg+='<path d="M44 '+y+'H565" stroke="#d9e2e7"/><text x="37" y="'+(y+4)+'" text-anchor="end">'+(j*max/4)+'</text>'}
+ a.forEach((n,j)=>{let h=204*n/max, x=44+j*20,name=j===0?'Below −6%':j===25?'At least +6%':fmt((j-13)/2,1)+'% to '+fmt((j-12)/2,1)+'%';
+ svg+='<rect x="'+(x+1)+'" width="18" y="'+(235-h)+'" height="'+h+'" fill="'+(j<13?'#ba623c':'#007969')+'"><title>'+name+' · '+n+' days</title></rect>'});
+ for(let j=-6;j<=6;j+=2)svg+='<text text-anchor="middle" x="'+(304+j*40)+'" y="256">'+j+'%</text>';
+ return '<div class="scroll"><svg role="img" aria-label="Count of daily returns by half percentage point range" viewBox="0 0 580 270">'+svg+'</svg></div>'
+}
+function daily(){
+ let s=stats[c[ind]];
+ return '<section><div class="row"><h2>How wide were the daily swings?</h2><select aria-label="Industry" onchange="ind=+this.value;render()">'+opts(names,ind)+'</select></div><div class="metrics">'+box('Mean daily return',pct(s.mean_pct,3))+box('Daily standard deviation',pct(s.sd_pct,3))+box('Days with |move| ≥ 5%',s.large_moves)+box('IQR flags',s.iqr_flags)+'</div></section><div class="grid"><article><h3>'+names[ind]+'</h3><p class="meta">Trading days per 0.5 percentage point bin · fixed axes across industries</p>'+hist(ind)+'<small>Orange shows losses. Teal includes zero and gains. Outer bars pool the tails.</small></article><article><h3>Daily standard deviation</h3><p class="meta">Larger values indicate wider swings.</p>'+rows(c.map(code=>stats[code].sd_pct),3)+'</article></div>'+table()
+}
+function annual(){
+ let a=d.annual[yr],hi=a.indexOf(Math.max(...a)),lo=a.indexOf(Math.min(...a));
+ return '<section><div class="row"><h2>Calendar-year returns</h2><select aria-label="Year" onchange="yr=+this.value;render()">'+opts(d.years,yr)+'</select></div><p class="meta">Compounded daily returns · ranked within the selected year · bar scale resets each year</p>'+rows(a,2,'%',hi)+'<p class="callout">In '+d.years[yr]+', '+names[hi]+' led at '+pct(a[hi])+'. '+names[lo]+' finished last at '+pct(a[lo])+'. The spread was '+fmt(a[hi]-a[lo])+' percentage points.</p></section><section><h3>Compare all 26 years</h3><p class="meta">Select any year to update the ranking. Green indicates gains and orange indicates losses. Shading saturates at ±50%.</p><div class="scroll"><table class="heat"><thead><tr><th>Year</th>'+c.map(k=>'<th>'+k+'</th>').join('')+'</tr></thead><tbody>'+d.annual.map((row,j)=>'<tr><th><button onclick="yr='+j+';render();window.scrollTo(0,0)">'+d.years[j]+'</button></th>'+row.map((n,i)=>'<td title="'+names[i]+' · '+pct(n)+'" style="background:rgba('+(n<0?'198,101,54':'21,151,128')+','+Math.min(.54,Math.abs(n)/92)+');text-align:center">'+pct(n,1)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div></section>'
+}
+function pair(i,j){$('pair').textContent=names[i]+' × '+names[j]+'  ·  Pearson r = '+fmt(d.correlation[i][j],4)}
+function correlations(){
+ return '<section><h2>Which industries moved together?</h2><p class="meta">Pearson correlation of daily returns · 45 distinct pairs · select a cell for details</p><div class="scroll"><table class="heat"><thead><tr><th>Daily r</th>'+c.map(k=>'<th>'+k+'</th>').join('')+'</tr></thead><tbody>'+d.correlation.map((row,i)=>'<tr><th>'+c[i]+'</th>'+row.map((v,j)=>'<td style="background:'+(i===j?'#eff2f4':'rgba(0,102,95,'+Math.max(.1,(v-.32)*1.6)+')')+';color:'+(v>.69&&i!==j?'white':'#102d40')+'">'+(i===j?'1.00':'<button aria-label="'+c[i]+' and '+c[j]+' '+fmt(v,3)+'" onclick="pair('+i+','+j+')">'+fmt(v)+'</button>')+'</td>').join('')+'</tr>').join('')+'</tbody></table></div><p id="pair" aria-live="polite" class="callout">Consumer durables × Utilities · Pearson r = '+fmt(d.correlation[1][8],4)+'</p><p>Darker teal indicates a stronger positive correlation. The weakest pair was Durbl and Utils. The strongest was Manuf and Other. Both are full-period averages and can change across shorter periods.</p></section>'
+}
+function extreme(){
+ let a=d.counts.map(sum),j=a.indexOf(Math.max(...a)),max=a[j];
+ return '<section><h2>When did large moves cluster?</h2><div class="metrics">'+box('Industry moves ≥ 5% in size',sum(a))+box('Days affecting ≥ 5 industries',d.broad_days)+box('Days affecting all 10',d.all_ten)+box('Peak year',d.years[j])+'</div><p class="meta">Count of industry observations with an absolute daily return of at least 5%. One date can contribute up to ten observations.</p><div class="scroll"><svg viewBox="0 0 890 245" role="img" aria-label="Large industry moves by year">'+a.map((v,i)=>{let h=v/max*170;return '<rect x="'+(i*34+10)+'" y="'+(205-h)+'" width="25" height="'+h+'" fill="'+(i===j?'#b35b34':'#14796e')+'"/><text x="'+(i*34+22)+'" y="'+(198-h)+'" text-anchor="middle">'+v+'</text><text x="'+(i*34+22)+'" y="226" text-anchor="middle">'+(i%2?'':d.years[i])+'</text>'}).join('')+'</svg></div><p class="callout">'+d.years[j]+' accounted for '+max+' of '+sum(a)+' flagged moves ('+pct(100*max/sum(a),1)+').</p></section><div class="grid"><article><h3>Absolute moves ≥ 5%</h3>'+rows(c.map(k=>stats[k].large_moves),0,'',-1)+'</article><article><h3>Industry-specific outliers</h3>'+rows(c.map(k=>stats[k].iqr_flags),0,'',-1)+'</article></div><p>The second screen flags returns outside Q1 − 1.5 × IQR to Q3 + 1.5 × IQR. Each screen uses its own scale. Some observations meet both rules.</p>'
+}
+function render(){$('tabs').innerHTML=titles.map((t,i)=>'<button class="'+(i==tab?'active':'')+'" aria-pressed="'+(i==tab)+'" onclick="tab='+i+';render()">'+t+'</button>').join('');$('panel').innerHTML=[daily,annual,correlations,extreme][tab]()}
+render()
+</script></html>
