@@ -27,6 +27,14 @@ The baseline beat both trained models during February–April 2020. Even the low
 
 The approximate 95% interval for XGBoost error minus regression error ran from −0.19 to +0.29 points. The ranking also reversed when using every fifth forecast to remove overlap. We retain linear regression as the simpler reference model selected during validation. [See the yearly scores, uncertainty checks and limitations](docs/Final_24.md).
 
+## What moved the forecasts?
+
+The 21-session volatility input had the largest average absolute contribution in both models. Linear regression measures each effect relative to the training mean. XGBoost uses native TreeSHAP. These effects explain how the models arrived at a forecast. They cannot establish why markets moved.
+
+![Mean absolute contribution in percentage points by window and model](docs/contributions.svg)
+
+**Average accuracy hid large misses.** Both trained models had their worst miss on 11 March 2020. Across February–April, each underestimated volatility on 29 of 62 dates. The size of those misses outweighed the more frequent overestimates. [Read the error analysis and explanation checks](docs/Explain_25.md).
+
 ## Did diversification soften the 2020 decline?
 
 The basket lost less from peak to trough than five of the ten individual industries. The choice of comparison mattered. Its maximum drawdown was 1.64 percentage points shallower than utilities and 5.75 points deeper than technology.
@@ -53,7 +61,7 @@ All three started at 100 at the final close of 2019. Each industry uses value-we
 
 ## Forecast protocol and project status
 
-- **Completed through milestone 2.4.** The continuous basket starts in 2000. The baseline uses sessions *t−4* through *t* and the outcome uses *t+1* through *t+5*. Both use sample standard deviation × √252 × 100.
+- **Completed through milestone 2.5.** The continuous basket starts in 2000. The baseline uses sessions *t−4* through *t* and the outcome uses *t+1* through *t+5*. Both use sample standard deviation × √252 × 100.
 - **Validation.** Start with 2000–2014 history and expand annually through 2015–2019. Exclude the five training origins whose outcomes cross each January cutoff. Require 63 sessions of history to keep the forecast dates comparable with future models. No validation outcome reaches 2020.
 - **Model comparison.** [Linear regression](docs/Linear_22.md) and [XGBoost](docs/Final_24.md) use trailing 5-, 21- and 63-session volatility. The initial tree configuration was fixed. Later choices used only earlier completed validation outcomes.
 - **Final evaluation.** [The frozen protocol](protocols/final_24.json) uses annual refits with completed labels and a fixed depth-two, 120-tree XGBoost configuration. The 2020–2025 years were seen descriptively before predictive evaluation. No test outcomes were used to tune settings. [Validation results](docs/Boost_23.md) are reported separately.
@@ -70,9 +78,10 @@ uv run --locked python -I tests/baseline_checks.py
 uv run --locked python -I tests/linear_checks.py
 uv run --locked python -I tests/boost_checks.py
 uv run --locked python -I tests/final_checks.py
+uv run --locked python -I tests/explain_checks.py
 ```
 
-Each of the five scripts prints a success message. The tests check portfolio arithmetic, calendar gaps, year boundaries and whether changing future observations alters an earlier prediction. Reproducing the historical scores requires the matching private snapshot.
+Each of the six scripts prints a success message. The tests check portfolio arithmetic, calendar gaps, year boundaries and whether changing future observations alters an earlier prediction. Reproducing the historical scores requires the matching private snapshot.
 
 <details>
 <summary>Reproduce the historical analysis with authorised local data</summary>
@@ -83,9 +92,10 @@ With the verified Phase 1 database, original archives, cleaning report and local
 
 ```sh
 uv run --locked python -I tools/phase2_4.py
+uv run --locked python -I tools/phase2_5.py
 ```
 
-The test memo is written to `reports/final_24/memo.html`. Keep the dated predictions in that folder private. Each milestone run replaces `reports/latest/RESULTS.zip`. Check the milestone and status before using its results. The optional Phase 1 replay below also replaces this ZIP.
+The test memo is written to `reports/final_24/memo.html`. Open `reports/explain_25/index.html` for the private interactive forecast review. Keep both the dated predictions and populated explorer local. Each milestone run replaces `reports/latest/RESULTS.zip`. Check the milestone and status before using its results. The optional Phase 1 replay below also replaces this ZIP.
 
 ### Fresh setup
 
@@ -109,6 +119,7 @@ The test memo is written to `reports/final_24/memo.html`. Keep the dated predict
 | Validate linear regression | `uv run --locked python -I tools/phase2_2.py` |
 | Compare all three models | `uv run --locked python -I tools/phase2_3.py` |
 | Replay final evaluation | `uv run --locked python -I tools/phase2_4.py` |
+| Explain the saved predictions | `uv run --locked python -I tools/phase2_5.py` |
 
 Open `reports/eda_15/index.html` and `reports/performance_16/index.html` locally. The performance explorer embeds daily observations. Keep these files, the database, source archives and generated reports out of Git.
 

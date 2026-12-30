@@ -1,0 +1,91 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>FINLENS · Forecast review</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#edf2f5;color:#152e42;font:15px/1.45 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main,header div{max-width:1170px;margin:auto;padding:0 24px}header{background:#102e42;color:white}
+header div,.row,.controls,.legend{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header div{padding-block:16px;letter-spacing:1.8px;font-size:12px}header strong{font-size:18px;letter-spacing:3px}header span{margin-left:auto;color:#87e1d1}
+h1{font-size:clamp(26px,3vw,37px);letter-spacing:-1px;margin:20px 0 2px}p{margin:4px 0 12px;color:#476071}
+section{background:white;border:1px solid #d9e2e8;border-radius:12px;padding:18px 20px;min-width:0;margin:14px 0}
+h2{font-size:18px;margin:0 0 6px}button,select{font:inherit;color:#15364c;background:white;border:1px solid #b8cbd5;padding:7px 10px;border-radius:6px;cursor:pointer;max-width:100%}
+button:hover,button.active{color:white;background:#145e61}button:disabled{opacity:.4;cursor:default}
+.row{justify-content:space-between}.legend{font-size:13px}.legend span:before{content:"";display:inline-block;width:12px;height:3px;background:currentColor;margin:0 5px 3px 0}
+#plot{width:100%;display:block;cursor:crosshair;touch-action:pan-y}text{font:13px system-ui;fill:#526c7e}
+small,.muted{font-size:13px;color:#526c7e}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.grid section{margin:0}
+#cards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0 8px}article{padding:12px;background:#f1f6f8;border-radius:8px}
+article b{display:block;font-size:24px}article:first-child{background:#14394d;color:white}article:first-child small{color:#cee5ee}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{text-align:right;padding:8px 3px;border-bottom:1px solid #e3ebee}td:first-child,th:first-child{text-align:left}
+th{font-size:12px;color:#526c7e}td button{padding:4px 7px;font-size:13px}.meter{height:12px;position:relative;background:linear-gradient(90deg,#eff3f6 49.5%,#78909b 49.5% 50.5%,#eff3f6 50.5%)}.meter i{position:absolute;height:100%}
+.eq{font-weight:650;padding:10px 12px;background:#e9f6f3;border-radius:6px;margin:10px 0}.note{font-size:13px;color:#425b6e}
+footer{padding:16px 0 28px;font-size:13px;color:#486377}#detail{margin-top:12px}
+@media(max-width:800px){main,header div{padding-inline:12px}.grid{grid-template-columns:1fr}section{padding:14px}#cards{grid-template-columns:1fr 1fr}.controls{gap:6px}article b{font-size:20px}#plot{min-width:660px}.scroll{overflow-x:auto}td,th{font-size:12px}}
+</style>
+<header><div><strong>FINLENS</strong> / FORECAST REVIEW <span>PRIVATE · OFFLINE</span></div></header>
+<main><h1>What drove the risk forecast?</h1>
+<p>Explore 1,503 five-session forecasts from 2020–2025. Each date marks the close when the forecast was made.</p>
+<section>
+<div class="row"><h2>Forecast and realised volatility</h2><div class="controls"><select id="range" aria-label="Display period"><option value="shock">Feb–Apr 2020</option><option value="all">All years</option></select><select id="origin" aria-label="Forecast date"></select><button id="prev" aria-label="Previous trading day">←</button><button id="next" aria-label="Next trading day">→</button></div></div>
+<div id="legend" class="legend"></div>
+<div class="scroll"><svg id="plot" viewBox="0 0 1080 230" role="img" aria-label="Actual and predicted annualised volatility, by forecast origin"></svg></div>
+<small>Click the chart to select a forecast. The realised value uses the next five sessions. Values are annualised percentages.</small>
+<div id="cards"></div><div id="outcome" class="muted" aria-live="polite"></div>
+</section>
+<div class="grid" id="detail"></div>
+<section><div class="row"><h2>Largest misses across the test period</h2><div class="controls"><select id="rank" aria-label="Model to rank"><option value="xgboost">XGBoost</option><option value="linear">Linear</option><option value="baseline">Baseline</option></select><label><input type="checkbox" id="separate" checked> Separate windows</label></div></div>
+<p class="note">Select a date to inspect it. Separate windows skips outcomes that share any sessions with a higher-ranked miss.</p>
+<table><thead><tr><th>Forecast date</th><th>Forecast</th><th>Realised</th><th>Miss (pp)</th></tr></thead><tbody id="ranked"></tbody></table></section>
+<section><h2>Which input moved forecasts most?</h2><p class="note">Mean absolute contribution in percentage points. Each model uses its own reference value.</p><select id="period" aria-label="Contribution sample"></select><div id="global"></div></section>
+<footer>FINLENS · Milestone 2.5 · Kenneth R. French Data Library, October 2026 vintage. Overlapping inputs share information. Contributions explain model output and do not identify causes of volatility. Rounding can affect displayed sums. Keep this file private.</footer></main>
+<script>
+'use strict';
+const {rows,annual,groups}=__LOCAL_EXPLANATIONS__;
+const el=id=>document.getElementById(id),fmt=n=>n.toFixed(2),signed=n=>(n>=0?'+':'−')+fmt(Math.abs(n));
+const names={target:'Realised',baseline:'Baseline',linear:'Linear',xgboost:'XGBoost'},colors=['#102c43','#788697','#008378','#c04c1f'],keys=Object.keys(names);
+let idx=rows.findIndex(r=>r.origin==='2020-03-11'),ids=[];
+function option(id,v,label){el(id).add(new Option(label,v))}
+for(const y of Object.keys(annual))option('range',y,y);
+for(const [k,t] of Object.entries({pooled:'All dates',calm:'Calm',turbulent:'Turbulent',feb_apr_2020:'Feb–Apr 2020'}))option('period',k,t);
+for(const y in annual)option('period',y,y);
+el('legend').innerHTML=keys.map((k,j)=>'<span style="color:'+colors[j]+'">'+names[k]+'</span>').join('');
+function plot(){
+ const x=i=>55+997*i/(ids.length-1),top=Math.ceil(Math.max(...ids.map(i=>Math.max(...keys.map(k=>rows[i][k]))))/20)*20,y=n=>198-n/top*180;
+ let html='';
+ for(let i=0;i<=4;i++){let v=top*i/4;html+='<path d="M55 '+y(v)+'H1052" stroke="#dee7ed"/><text text-anchor="end" x="49" y="'+(y(v)+5)+'">'+v+'%</text>'}
+ for(let i=0;i<=5;i++){let j=Math.round(i*(ids.length-1)/5);html+='<text x="'+x(j)+'" y="220" text-anchor="middle">'+rows[ids[j]].origin.slice(0,10)+'</text>'}
+ for(const j of [0,1,2,3])html+='<polyline fill="none" stroke="'+colors[j]+'" stroke-width="'+(ids.length>500?1:2)+'" '+(j===1?'stroke-dasharray="5 3"':'')+' points="'+ids.map((i,t)=>x(t)+','+y(rows[i][keys[j]])).join(' ')+'"/>';
+ const xx=x(ids.indexOf(idx));html+='<path d="M'+xx+' 12V198" stroke="#15324b" stroke-dasharray="4 3"/>';
+ keys.forEach((k,j)=>html+='<circle cx="'+xx+'" cy="'+y(rows[idx][k])+'" r="4" fill="'+colors[j]+'" stroke="white"/>');
+ el('plot').innerHTML=html;
+}
+function explain(r,k){
+ const meta=annual[r.origin.slice(0,4)],lin=k==='linear',c=[r[k+'_s5'],r[k+'_s21'],r[k+'_s63']],mx=Math.max(...c.map(Math.abs),.001);
+ let html='<section><h2>'+names[k]+(lin?' · centred effects':' · TreeSHAP')+'</h2><p class="note">'+(lin?'Each slope multiplies the input minus its training mean.':'The tree paths allocate the change from the model’s reference value.')+'</p>';
+ html+='<table><thead><tr><th>Sessions</th><th>Input</th>'+(lin?'<th>Slope</th>':'')+'<th style="width:28%">− / +</th><th>Effect</th></tr></thead><tbody>';
+ [5,21,63].forEach((n,j)=>{let v=c[j],w=50*Math.abs(v)/mx;html+='<tr><td>'+n+'</td><td>'+fmt([r.baseline,r.risk21,r.risk63][j])+'%</td>'+(lin?'<td>'+meta.slopes[j].toFixed(3)+'</td>':'')+'<td><div class="meter"><i style="left:'+(v<0?50-w:50)+'%;width:'+w+'%;background:'+(v<0?'#b54a23':'#007b70')+'"></i></div></td><td>'+signed(v)+'</td></tr>'});
+ return html+'</tbody></table><div class="eq">'+fmt(r[k+'_base'])+'% reference '+signed(c.reduce((a,b)=>a+b,0))+' pp = '+fmt(r[k])+'%</div><small>'+(lin?'Training means in window order · '+meta.training_means.map(fmt).join('%, ')+'%. Intercept '+fmt(meta.intercept)+' pp.':'Exact TreeSHAP calculation on 120 depth-two trees. The reference is the bias returned by XGBoost.')+'</small></section>';
+}
+function show(i){
+ idx=i;const r=rows[i];el('origin').value=String(i);el('prev').disabled=idx===ids[0];el('next').disabled=idx===ids.at(-1);plot();
+ el('cards').innerHTML=keys.map((k,j)=>'<article>'+names[k]+'<b style="color:'+(j===0?'white':colors[j])+'">'+fmt(r[k])+'%</b><small>'+(j===0?'Next five sessions':signed(r[k]-r.target)+' pp error')+'</small></article>').join('');
+ el('outcome').textContent=r.origin+' · '+(r.calm?'Calm':'Turbulent')+' at close · Outcome '+r.outcome_start+' to '+r.outcome_end+' · Negative error means underestimation.';
+ el('detail').innerHTML=explain(r,'linear')+explain(r,'xgboost');
+}
+function period(i){
+ const v=el('range').value;ids=rows.map((r,j)=>j).filter(j=>v==='all'||(v==='shock'?rows[j].origin>='2020-02-01'&&rows[j].origin<='2020-04-30':rows[j].origin.startsWith(v)));
+ el('origin').replaceChildren();ids.forEach(j=>option('origin',j,rows[j].origin));show(ids.includes(i)?i:ids[0]);
+}
+function rank(){
+ const k=el('rank').value,miss=r=>Math.abs(r[k]-r.target),picked=[];
+ for(const r of [...rows].sort((a,b)=>miss(b)-miss(a))){
+ if(!el('separate').checked||picked.every(a=>r.outcome_end<a.outcome_start||r.outcome_start>a.outcome_end))picked.push(r);
+ if(picked.length===5)break;}
+ el('ranked').innerHTML=picked.map(r=>'<tr><td><button data-id="'+rows.indexOf(r)+'">'+r.origin+'</button></td><td>'+fmt(r[k])+'%</td><td>'+fmt(r.target)+'%</td><td>'+fmt(miss(r))+'</td></tr>').join('');
+}
+function globalTable(){const k=el('period').value,s=groups[k]||annual[k];el('global').innerHTML='<table><thead><tr><th>'+s.n+' forecasts</th><th>5 sessions</th><th>21 sessions</th><th>63 sessions</th></tr></thead><tbody>'+['linear','xgboost'].map(m=>'<tr><td>'+names[m]+'</td>'+s.models[m].mean_abs_pp.map(x=>'<td>'+fmt(x)+'</td>').join('')+'</tr>').join('')+'</tbody></table>'}
+el('ranked').onclick=e=>{if(e.target.dataset.id!==undefined){const j=Number(e.target.dataset.id);el('range').value=rows[j].origin.slice(0,4);period(j);window.scrollTo(0,0)}};
+el('range').onchange=()=>period(idx);el('origin').onchange=e=>show(+e.target.value);
+el('prev').onclick=()=>show(idx-1);el('next').onclick=()=>show(idx+1);
+el('plot').onclick=e=>{const rect=el('plot').getBoundingClientRect(),x=(e.clientX-rect.left)/rect.width*1080;show(ids[Math.max(0,Math.min(ids.length-1,Math.round((x-55)/997*(ids.length-1))))])};
+el('rank').onchange=el('separate').onchange=rank;el('period').onchange=globalTable;period(idx);rank();globalTable();
+</script></html>
