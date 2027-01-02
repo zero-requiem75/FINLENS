@@ -4,7 +4,7 @@
 
 How much protection did diversification offer during a market shock? When did a simple risk forecast miss by the most? FINLENS investigates both questions using ten US industry portfolios across **6,539 trading sessions from 2000 to 2025**.
 
-[Portfolio findings (PDF)](docs/Phase1_Review.pdf) · [Forecast methodology](docs/Final_24.md) · [Database diagram](docs/Database_ER.svg) · [Run the tests](#run-the-tests)
+[Forecast review (PDF)](docs/FINLENS_Phase2_Review.pdf) · [Portfolio findings (PDF)](docs/Phase1_Review.pdf) · [Forecast methodology](docs/Final_24.md) · [Database diagram](docs/Database_ER.svg) · [Run the tests](#run-the-tests)
 
 ## Did trained models improve on recent volatility?
 
@@ -66,6 +66,10 @@ All three started at 100 at the final close of 2019. Each industry uses value-we
 - **Model comparison.** [Linear regression](docs/Linear_22.md) and [XGBoost](docs/Final_24.md) use trailing 5-, 21- and 63-session volatility. The initial tree configuration was fixed. Later choices used only earlier completed validation outcomes.
 - **Final evaluation.** [The frozen protocol](protocols/final_24.json) uses annual refits with completed labels and a fixed depth-two, 120-tree XGBoost configuration. The 2020–2025 years were seen descriptively before predictive evaluation. No test outcomes were used to tune settings. [Validation results](docs/Boost_23.md) are reported separately.
 
+## Reproducibility review
+
+The [Phase 2 replay](docs/Phase2_Operations.md) compares all five analytical milestones with the saved results, checks each prediction row and independently recalculates yearly errors in DuckDB. The public tests below need no private snapshots. The next planned analysis follows portfolio losses through recovery after historical shocks.
+
 ## Run the tests
 
 With [uv](https://docs.astral.sh/uv/) installed, run these synthetic checks without downloading market data. The first run may download Python and the locked dependencies.
@@ -120,6 +124,7 @@ The test memo is written to `reports/final_24/memo.html`. Open `reports/explain_
 | Compare all three models | `uv run --locked python -I tools/phase2_3.py` |
 | Replay final evaluation | `uv run --locked python -I tools/phase2_4.py` |
 | Explain the saved predictions | `uv run --locked python -I tools/phase2_5.py` |
+| Review existing results in an isolated copy | `uv run --locked python -I tools/phase2.py` |
 
 Open `reports/eda_15/index.html` and `reports/performance_16/index.html` locally. The performance explorer embeds daily observations. Keep these files, the database, source archives and generated reports out of Git.
 
