@@ -57,8 +57,8 @@ def issue(exc):
 
 
 def export(r):
-    folder = ROOT / "reports/api_42"
-    line = f"FINLENS 4.2 / {r['mode']} / {r['status']} / {r['stage']}"
+    folder = ROOT / "reports" / {"4.2":"api_42", "4.3":"explorer_43", "4.4":"rankings_44"}[r["milestone"]]
+    line = f"FINLENS {r['milestone']} / {r['mode']} / {r['status']} / {r['stage']}"
     if r.get("progress_write"):
         line += " / progress log pending"
 
@@ -92,7 +92,7 @@ def export(r):
     except OSError as exc:
         print("Project ZIP unavailable.", issue(exc), "Ignore any previous ZIP.")
         with tempfile.NamedTemporaryFile(
-            prefix="FINLENS_42_", suffix=".zip", delete=False
+            prefix="FINLENS_"+r["milestone"].replace(".","")+"_", suffix=".zip", delete=False
         ) as f:
             f.write(buf.getvalue())
             target = Path(f.name)
@@ -125,11 +125,11 @@ remain open. No retuning. Pending visual review, Git review and the production c
         write_verified(prior.LOG, old + entry.encode("utf8"))
 
 
-def main():
+def main(client=None):
     fixture = "--synthetic" in sys.argv
     r = dict(
-        milestone="4.2",
-        revision="windows-io-1",
+        milestone=getattr(client, "MILESTONE", "4.3" if client else "4.2"),
+        revision=getattr(client, "REVISION", "explorer-1" if client else "windows-io-1"),
         mode="synthetic" if fixture else "private",
         utc=datetime.now(timezone.utc).isoformat(),
         status="FAIL",
@@ -187,8 +187,14 @@ def main():
             ]
             + ["tools/phase4_2.py"]
         }
+        shell = None
+        if client:
+            r["stage"] = "frontend"
+            shell = client.build(r)
         r["stage"] = "synthetic"
         data = checks.arithmetic()
+        if client and fixture:
+            data = market.synthetic(extended=True)
         stamp = None
         if not fixture:
             r["stage"] = "private_database"
@@ -211,7 +217,7 @@ def main():
         sock.bind(("127.0.0.1", 0))
         port = sock.getsockname()[1]
         token = secrets.token_urlsafe(32)
-        app = service.create(data, port, token, stamp)
+        app = service.create(data, port, token, stamp, shell)
         server = uvicorn.Server(
             uvicorn.Config(
                 app,
@@ -234,11 +240,16 @@ def main():
             time.sleep(0.05)
         check(server.started, "startup")
         r["stage"] = "loopback_checks"
-        r["display_sessions"] = checks.network(port, token, data)
+        r["display_sessions"] = checks.network(port, token, data, shell)
+        if client:
+            client.verify(r, data, port, token)
         r["stage"] = "progress"
         if not fixture:
             try:
-                record(r)
+                if client:
+                    client.record(r)
+                else:
+                    record(r)
             except OSError as exc:
                 r["progress_write"] = issue(exc)
                 print("API checks passed. Progress log update pending.", issue(exc))

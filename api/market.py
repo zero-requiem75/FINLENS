@@ -114,11 +114,13 @@ class Snapshot:
         )
 
 
-def synthetic():
+def synthetic(extended=False):
     """Independent in-memory DuckDB fixture with real date types, no private files."""
-    dates = pd.bdate_range("2019-12-31", "2020-12-31")
+    dates = (pd.bdate_range("2000-01-03", "2025-12-31") if extended else
+             pd.bdate_range("2019-12-31", "2020-12-31"))
     values = np.random.default_rng(42).normal(0.0003, 0.012, (len(dates), 10))
-    values[40:56] -= 0.018
+    offset = dates.get_loc("2019-12-31")
+    values[offset+40:offset+56] -= 0.018
     fixture = pd.DataFrame(
         dict(
             trade_date=dates.repeat(10),
@@ -129,5 +131,5 @@ def synthetic():
     with duckdb.connect(":memory:") as con:
         con.register("study_returns", fixture)
         panel, resets = panel_from(con, dates.strftime("%Y-%m-%d").tolist())
-    check(resets == 12, "fixture_resets")
+    check(resets == (311 if extended else 12), "fixture_resets")
     return Snapshot(panel, "synthetic", "fixture", None)

@@ -56,10 +56,11 @@ def fingerprint():
     )
 
 
-def create(snapshot, port, token, stamp=None):
+def create(snapshot, port, token, stamp=None, shell=None):
     app = FastAPI(openapi_url=None, docs_url=None, redoc_url=None)
     host = f"127.0.0.1:{port}"
-    shell = page()
+    if shell is None:
+        shell = page()
     stale = False
 
     @app.middleware("http")
@@ -126,5 +127,16 @@ def create(snapshot, port, token, stamp=None):
             )
         result["source"] = status()
         return result
+
+    @app.get("/v1/rankings")
+    def rankings(request: Request, start: str="2020-01-01", end: str="2020-12-31"):
+        from rankings import summarise
+        params = request.query_params
+        if set(params)-{"start","end"} or len(params.multi_items()) != len(set(params)):
+            raise HTTPException(422, "Invalid parameters")
+        try:
+            return summarise(snapshot,start,end)
+        except ValueError:
+            raise HTTPException(422, "Invalid study window")
 
     return app

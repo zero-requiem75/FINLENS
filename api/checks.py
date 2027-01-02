@@ -58,7 +58,7 @@ def historical(snapshot):
     )
 
 
-def network(port, token, snapshot):
+def network(port, token, snapshot, expected_shell=None):
     def get(path, code=200, headers=None):
         con = HTTPConnection("127.0.0.1", port, timeout=10)
         try:
@@ -82,7 +82,7 @@ def network(port, token, snapshot):
         and token not in shell
         and "invented for" not in shell
         and "Fictional weekday" not in shell
-        and "await request" in shell,
+        and ("await request" in shell if expected_shell is None else shell == expected_shell),
         "shell",
     )
     get("/v1/compare", 403, {})
