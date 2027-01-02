@@ -4,7 +4,27 @@
 
 How much protection did diversification offer during a market shock? When did a simple risk forecast miss by the most? FINLENS investigates both questions using ten US industry portfolios across **6,539 trading sessions from 2000 to 2025**.
 
-[Forecast review (PDF)](docs/FINLENS_Phase2_Review.pdf) · [Portfolio findings (PDF)](docs/Phase1_Review.pdf) · [Forecast methodology](docs/Final_24.md) · [Database diagram](docs/Database_ER.svg) · [Run the tests](#run-the-tests)
+[Portfolio risk review (PDF)](docs/FINLENS_Phase3_Review.pdf) · [Forecast review (PDF)](docs/FINLENS_Phase2_Review.pdf) · [Portfolio findings (PDF)](docs/Phase1_Review.pdf) · [Forecast methodology](docs/Final_24.md) · [Database diagram](docs/Database_ER.svg) · [Run the tests](#run-the-tests)
+
+## Did diversification reduce risk consistently?
+
+The ten-industry basket had **lower volatility than a majority of industries in 23 of 26 years**. It beat a majority on total return in only nine. Each comparison uses identical trading dates and a fresh starting value of 100. The basket restores equal allocations monthly and lets weights drift between resets.
+
+![Annual counts from 2000 to 2025. The basket beat at least six industries on volatility in 23 years, drawdown in 20 and return in nine.](docs/diversification-years.svg)
+
+| Period | Basket return | Worst fall | First recovery to peak | Mean industry correlation |
+|---|---:|---:|---|---:|
+| 2000–2025 | +876.44% | −52.76% | 12 Jan 2011 | 0.654 |
+| Calendar 2008 | −35.18% | −46.57% | 2 Dec 2010 | 0.844 |
+| Feb–Apr 2020 | −10.93% | −36.53% | 17 Aug 2020 | 0.875 |
+
+The full study captures a peak in October 2007 and a low in March 2009. Both lie outside the 2008 window. Each stress test fixes the worst fall inside its window and follows the same holdings through 2025 for recovery. [Stress and recovery](docs/Stress_31.md) · [Portfolio comparisons](docs/Portfolio_32.md)
+
+## How often did simulated wealth finish below 100?
+
+In the main run, **577 of 2,000 paths (28.85%)** ended below 100 after 252 sessions. The median was 109.88. The 5th and 95th percentiles were 82.33 and 145.12. Drawing 21-session blocks instead of five reduced the loss share to 27.50%. The difference was within one Monte Carlo standard error.
+
+The simulation samples all ten industries together and rebalances every 21 sessions. These frequencies depend on the historical sample and cannot predict next year’s loss probability. [Simulation methods](docs/Simulation_33.md) · [Percentile fan (PDF)](docs/FINLENS_Simulation_33.pdf)
 
 ## Did trained models improve on recent volatility?
 
@@ -61,14 +81,14 @@ All three started at 100 at the final close of 2019. Each industry uses value-we
 
 ## Forecast protocol and project status
 
-- **Completed through milestone 2.5.** The continuous basket starts in 2000. The baseline uses sessions *t−4* through *t* and the outcome uses *t+1* through *t+5*. Both use sample standard deviation × √252 × 100.
+- **Forecast horizon.** The continuous basket starts in 2000. The baseline uses sessions *t−4* through *t* and the outcome uses *t+1* through *t+5*. Both use sample standard deviation × √252 × 100.
 - **Validation.** Start with 2000–2014 history and expand annually through 2015–2019. Exclude the five training origins whose outcomes cross each January cutoff. Require 63 sessions of history to keep the forecast dates comparable with future models. No validation outcome reaches 2020.
 - **Model comparison.** [Linear regression](docs/Linear_22.md) and [XGBoost](docs/Final_24.md) use trailing 5-, 21- and 63-session volatility. The initial tree configuration was fixed. Later choices used only earlier completed validation outcomes.
 - **Final evaluation.** [The frozen protocol](protocols/final_24.json) uses annual refits with completed labels and a fixed depth-two, 120-tree XGBoost configuration. The 2020–2025 years were seen descriptively before predictive evaluation. No test outcomes were used to tune settings. [Validation results](docs/Boost_23.md) are reported separately.
 
 ## Reproducibility review
 
-The [Phase 2 replay](docs/Phase2_Operations.md) compares all five analytical milestones with the saved results, checks each prediction row and independently recalculates yearly errors in DuckDB. The public tests below need no private snapshots. The next planned analysis follows portfolio losses through recovery after historical shocks.
+The [Phase 2 replay](docs/Phase2_Operations.md) compares all five analytical milestones with the saved results, checks each prediction row and independently recalculates yearly errors in DuckDB. The public tests below need no private snapshots. The [Phase 3 review](docs/Phase3_Operations.md) runs the earlier checks and reproduces the portfolio and simulation evidence in temporary storage. Dashboard integration is planned.
 
 ## Run the tests
 
@@ -83,9 +103,12 @@ uv run --locked python -I tests/linear_checks.py
 uv run --locked python -I tests/boost_checks.py
 uv run --locked python -I tests/final_checks.py
 uv run --locked python -I tests/explain_checks.py
+uv run --locked python -I tests/stress_checks.py
+uv run --locked python -I tests/diversification_checks.py
+uv run --locked python -I tests/simulation_checks.py
 ```
 
-Each of the six scripts prints a success message. The tests check portfolio arithmetic, calendar gaps, year boundaries and whether changing future observations alters an earlier prediction. Reproducing the historical scores requires the matching private snapshot.
+Each of the nine scripts prints a success message. The tests check portfolio arithmetic, calendar gaps, year boundaries and whether changing future observations alters an earlier prediction. Reproducing the historical scores requires the matching private snapshot.
 
 <details>
 <summary>Reproduce the historical analysis with authorised local data</summary>
@@ -125,6 +148,10 @@ The test memo is written to `reports/final_24/memo.html`. Open `reports/explain_
 | Replay final evaluation | `uv run --locked python -I tools/phase2_4.py` |
 | Explain the saved predictions | `uv run --locked python -I tools/phase2_5.py` |
 | Review existing results in an isolated copy | `uv run --locked python -I tools/phase2.py` |
+| Replay shocks | `uv run --locked python -I tools/phase3_1.py` |
+| Compare portfolios | `uv run --locked python -I tools/phase3_2.py` |
+| Simulate joint returns | `uv run --locked python -I tools/phase3_3.py` |
+| Review all three phases | `uv run --locked python -I tools/phase3.py` |
 
 Open `reports/eda_15/index.html` and `reports/performance_16/index.html` locally. The performance explorer embeds daily observations. Keep these files, the database, source archives and generated reports out of Git.
 
