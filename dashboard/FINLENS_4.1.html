@@ -1,0 +1,1104 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
+  />
+  <title>FINLENS • Industry comparison</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      --bg: #0d1116;
+      --fg: #eef2f6;
+      --sub: #9daab9;
+      --grid: #252d36;
+      --edge: #303945;
+      --panel: #131920;
+      --a: #54e1be;
+      --b: #ffb56e;
+      --c: #a19afd;
+      margin: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font:
+        14px Arial,
+        sans-serif;
+      font-variant-numeric: tabular-nums;
+    }
+
+    main,
+    header {
+      max-width: 1640px;
+      margin: auto;
+      padding: 0 3vw;
+    }
+    header,
+    .row,
+    nav,
+    .key {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    header {
+      min-height: 62px;
+      border-bottom: 1px solid var(--edge);
+    }
+    strong {
+      font-size: 18px;
+      letter-spacing: 2px;
+    }
+    .right,
+    nav {
+      margin-left: auto;
+    }
+    nav {
+      gap: 2px;
+      border: 1px solid var(--edge);
+      padding: 3px;
+      border-radius: 6px;
+    }
+    button,
+    input,
+    select {
+      font: inherit;
+      color: inherit;
+      background: var(--bg);
+      padding: 7px 10px;
+      border: 1px solid var(--edge);
+      border-radius: 4px;
+      cursor: pointer;
+      transition:
+        background 0.16s,
+        color 0.16s;
+    }
+    button:hover,
+    select:hover {
+      background: var(--grid);
+    }
+    button:focus-visible,
+    :focus-visible {
+      outline: 2px solid var(--a);
+    }
+    nav button,
+    .range button {
+      border: none;
+      color: var(--sub);
+      font-size: 13px;
+    }
+    button[aria-pressed="true"] {
+      background: var(--edge);
+      color: var(--fg);
+    }
+    small,
+    .label,
+    footer {
+      color: var(--sub);
+      font-size: 12px;
+    }
+    .label {
+      font: 11px monospace;
+      letter-spacing: 1.3px;
+      text-transform: uppercase;
+    }
+    .badge {
+      color: var(--b);
+      border-left: 1px solid var(--edge);
+      padding-left: 17px;
+    }
+    h1 {
+      font-size: 29px;
+      letter-spacing: -1px;
+      margin: 6px 0 0;
+    }
+    .head {
+      margin: 24px 0 20px;
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 310px;
+      border-block: 1px solid var(--edge);
+    }
+    article {
+      min-width: 0;
+      padding: 14px 22px 10px 0;
+    }
+    aside {
+      background: var(--panel);
+      padding: 20px;
+      border-left: 1px solid var(--edge);
+    }
+    .key {
+      gap: 6px;
+    }
+    .key button {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: none;
+      border-color: transparent;
+      padding: 7px;
+      color: var(--sub);
+      text-decoration: line-through;
+    }
+    .key button[aria-pressed="true"] {
+      color: var(--fg);
+      text-decoration: none;
+    }
+    .key i {
+      border-top: 3px var(--line) currentColor;
+      width: 21px;
+      color: var(--ink);
+    }
+    .range {
+      display: flex;
+      gap: 2px;
+      align-items: center;
+    }
+    #chart {
+      position: relative;
+      touch-action: pan-y;
+      user-select: none;
+      cursor: crosshair;
+    }
+    svg {
+      display: block;
+    }
+    #tip {
+      position: absolute;
+      pointer-events: none;
+      background: var(--panel);
+      border: 1px solid var(--edge);
+      padding: 12px;
+      min-width: 196px;
+      box-shadow: 0 6px 25px #0002;
+      font: 12px/1.8 monospace;
+    }
+    #tip div {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    #tip[hidden] {
+      display: none;
+    }
+    #date {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    input {
+      color-scheme: dark;
+      font-size: 13px;
+    }
+
+    h2 {
+      font-size: 17px;
+      margin: 0;
+    }
+    .record {
+      border-bottom: 1px solid var(--edge);
+      padding: 16px 0;
+    }
+    .record b {
+      font-size: 24px;
+      font-weight: 500;
+      letter-spacing: -0.7px;
+    }
+    .record .row {
+      justify-content: space-between;
+      gap: 4px;
+    }
+    .record small {
+      line-height: 1.8;
+    }
+    .num {
+      font: 13px monospace;
+    }
+    #insight {
+      line-height: 1.55;
+      margin: 12px 0 0;
+    }
+    footer {
+      padding: 14px 0;
+      line-height: 1.6;
+    }
+
+    dialog {
+      max-width: min(460px, 95vw);
+      color: inherit;
+      background: var(--panel);
+      border: 1px solid var(--edge);
+      padding: 24px;
+      line-height: 1.6;
+    }
+    dialog::backdrop {
+      background: #0008;
+    }
+    #error {
+      color: var(--b);
+    }
+    @media (max-width: 1000px) {
+      .workspace {
+        display: block;
+      }
+      article {
+        padding-right: 0;
+      }
+      aside {
+        border-left: none;
+      }
+      #stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(235px, 1fr));
+        gap: 18px;
+      }
+    }
+    @media (max-width: 680px) {
+      header {
+        padding-block: 12px;
+        gap: 9px;
+      }
+      nav,
+      .right {
+        margin-left: 0;
+      }
+      .head {
+        margin: 15px 0;
+      }
+      input {
+        padding: 6px 3px;
+        width: 122px;
+      }
+      button {
+        padding: 7px;
+      }
+      .key {
+        gap: 0;
+      }
+      .key button {
+        font-size: 12px;
+        padding: 5px;
+      }
+      .key i {
+        width: 13px;
+      }
+
+      .row {
+        gap: 7px;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      * {
+        transition: none !important;
+      }
+    }
+  </style>
+
+  <style>
+    header {
+      border-bottom: 3px double var(--edge);
+    }
+    header strong {
+      letter-spacing: 3px;
+      font-size: 17px;
+    }
+    #help {
+      margin-left: auto;
+    }
+    h1 {
+      font:
+        normal clamp(30px, 3vw, 41px) Georgia,
+        serif;
+      letter-spacing: -1px;
+    }
+    h2 {
+      font:
+        normal 23px Georgia,
+        serif;
+    }
+    .head {
+      margin: 18px 0 10px;
+    }
+    #insight {
+      font:
+        19px/1.4 Georgia,
+        serif;
+      margin: 0 0 16px;
+      color: #ced7df;
+    }
+    #insight em {
+      font-style: normal;
+      color: var(--fg);
+    }
+    .label {
+      letter-spacing: 1.2px;
+    }
+    .record {
+      padding: 13px 0;
+    }
+    .record strong {
+      letter-spacing: 0.2px;
+    }
+    .record small {
+      font-size: 13px;
+    }
+    .record button {
+      background: none;
+      border: 0;
+      padding: 3px 0;
+      color: var(--sub);
+      font-size: 13px;
+      border-bottom: 1px dotted var(--sub);
+    }
+    .record button:hover,
+    .record button[aria-pressed="true"] {
+      color: var(--a);
+    }
+    #explain {
+      margin: 10px 0 0;
+      font-size: 14px;
+      line-height: 1.5;
+      color: #d7dfe8;
+    }
+    #explain:empty {
+      display: none;
+    }
+    .key button {
+      border-color: var(--edge);
+    }
+    .key button[aria-pressed="true"] {
+      background: var(--panel);
+    }
+    #tip {
+      font-size: 12px;
+    }
+    @media (max-width: 680px) {
+      #insight {
+        font-size: 17px;
+      }
+      header strong {
+        font-size: 15px;
+      }
+      #help {
+        font-size: 12px;
+      }
+      .badge {
+        padding-left: 8px;
+        font-size: 10px;
+      }
+      .range button {
+        font-size: 12px;
+        padding: 6px 4px;
+      }
+      .key {
+        gap: 4px;
+      }
+      .head {
+        gap: 12px;
+      }
+    }
+  </style>
+  <header>
+    <strong>FINLENS</strong><span class="label badge">Synthetic demo</span>
+    <button id="help">Chart guide</button>
+  </header>
+  <main>
+    <div class="row head">
+      <div>
+        <div class="label">Industry explorer &nbsp; / &nbsp; 2020</div>
+        <h1>What happened to 100?</h1>
+      </div>
+      <div class="right" id="date">
+        <input aria-label="First return date" type="date" id="start" />–<input
+          aria-label="Last return date"
+          type="date"
+          id="end"
+        /><button id="apply">Apply</button>
+      </div>
+    </div>
+    <div role="alert" id="error"></div>
+    <p id="insight" aria-live="polite"></p>
+    <div class="workspace">
+      <article>
+        <div class="row">
+          <div class="key" id="legend"></div>
+          <div class="right range">
+            <button data-q="1">Jan–Mar</button
+            ><button data-q="2">Apr–Jun</button
+            ><button data-q="3">Jul–Sep</button
+            ><button data-q="4">Oct–Dec</button
+            ><button data-q="0">Full year</button
+            ><button id="reset" title="Reset dates and overlays">
+              ↺ Reset
+            </button>
+          </div>
+        </div>
+        <div
+          tabindex="0"
+          id="chart"
+          role="group"
+          aria-label="Linked charts. Arrow keys inspect, plus and minus zoom, Escape resets."
+        >
+          <svg
+            id="plot"
+            role="img"
+            aria-label="Index from 100 above, decline from running peak below"
+          ></svg>
+          <div id="tip" hidden></div>
+        </div>
+        <div class="row">
+          <small id="period"></small
+          ><small class="right"
+            >Drag to zoom &nbsp; · &nbsp; ← → inspect &nbsp; · &nbsp; + / −
+            zoom</small
+          >
+        </div>
+        <p id="explain" role="status"></p>
+      </article>
+      <aside>
+        <div class="row">
+          <h2>Where 100 ended</h2>
+          <span class="label right"><span id="last"></span></span>
+        </div>
+        <div id="stats"></div>
+      </aside>
+    </div>
+    <footer class="row">
+      <span
+        >Fictional weekday returns &nbsp; / &nbsp; Example v1.1 · 02 Jan 2027
+        &nbsp; / &nbsp; No historical market data</span
+      ><span class="right" id="status"></span>
+    </footer>
+  </main>
+  <dialog id="guide">
+    <h2>Reading the comparison</h2>
+    <p>
+      Technology and utilities are individual industries. The mixed basket
+      spreads the same starting amount across ten industries. Select a name to
+      hide or restore it. The basket starts with 10% in each of ten fictional
+      industries. Weights drift until each month ends, then reset.
+    </p>
+    <p>
+      100 is the value just before the first selected return. A close at 115
+      means a 15% gain. A fall from 120 to 108 is a 10% drawdown, even though
+      108 is above 100.
+    </p>
+    <p>
+      Zooming restarts the index and peak together. Recovery is the first close
+      back at the worst fall’s peak by the selected end. Basket holdings
+      continue through zooms.
+    </p>
+    <p>
+      Drag across either plot or use the date fields. On the chart, use Home and
+      End for the boundaries. Weekends snap inward. All figures are invented for
+      design review.
+    </p>
+    <button id="closeGuide">Close</button>
+  </dialog>
+  <script>
+    const $ = (id) => document.getElementById(id),
+      names = ["Technology", "Utilities", "Mixed basket"],
+      inks = ["var(--a)", "var(--b)", "var(--c)"],
+      styles = ["solid", "dashed", "dotted"];
+    const iso = (d) => d.toISOString().slice(0, 10),
+      fmt = (d) =>
+        new Date(d).toLocaleDateString("en-GB", {
+          day: "numeric",
+          month: "short",
+          timeZone: "UTC",
+        });
+    const dates = ["2019-12-31"];
+    for (
+      let d = new Date("2020-01-01");
+      d.getUTCFullYear() === 2020;
+      d.setUTCDate(d.getUTCDate() + 1)
+    )
+      if (d.getUTCDay() % 6) dates.push(iso(d));
+    const N = dates.length - 1;
+    // Deterministic illustration. No external input.
+    function generate() {
+      let seed = 415,
+        weights = Array(10).fill(0.1);
+      const noise = () => {
+        seed = (Math.imul(1664525, seed) + 1013904223) >>> 0;
+        return seed / 4294967296 - 0.5;
+      };
+      return dates.map((d, i) => {
+        if (!i) return [0, 0, 0];
+        if (d.slice(5, 7) !== dates[i - 1].slice(5, 7)) weights.fill(0.1);
+        const shock = i > 38 && i < 60,
+          common =
+            (noise() + noise()) * (shock ? 0.083 : 0.024) +
+            (shock ? -0.014 : i < 96 ? 0.003 : 0.0007);
+        const r = weights.map(
+          (_, j) =>
+            common * (j === 1 ? 0.76 : 1) +
+            (noise() + noise()) * 0.018 +
+            (j === 0 ? 0.0011 : j === 1 ? -0.0007 : 0),
+        );
+        const basket = r.reduce((sum, x, j) => sum + x * weights[j], 0);
+        weights = weights.map((w, j) => (w * (1 + r[j])) / (1 + basket));
+        return [r[0], r[1], basket];
+      });
+    }
+    const rows = generate();
+    function analyse(returns) {
+      let value = 100,
+        peak = 100,
+        top = 0,
+        low = 0,
+        worst = 0,
+        prior = 0;
+      const growth = [100],
+        fall = [0];
+      returns.forEach((r, i) => {
+        value *= 1 + r;
+        if (value > peak) {
+          peak = value;
+          top = i + 1;
+        }
+        const loss = 100 * (value / peak - 1);
+        if (loss < worst) {
+          worst = loss;
+          low = i + 1;
+          prior = top;
+        }
+        growth.push(value);
+        fall.push(loss);
+      });
+      const recovery = growth.findIndex(
+        (v, i) => i > low && v >= growth[prior],
+      );
+      return { growth, fall, worst, low, prior, recovery, value };
+    }
+    const check = analyse([0.2, -0.1, 0.2]);
+    if (
+      check.low !== 2 ||
+      check.recovery !== 3 ||
+      Math.abs(check.worst + 10) > 1e-8 ||
+      analyse([-0.1]).value !== 90 ||
+      analyse([0.1]).worst !== 0
+    )
+      throw Error("Arithmetic");
+    let selected = null;
+    let a = 1,
+      b = N,
+      active = [0, 1, 2],
+      series,
+      W,
+      H,
+      X,
+      Y,
+      cursor = null,
+      anchor = null;
+    const signed = (v) => (v > 0 ? "+" : "") + v.toFixed(2) + "%",
+      day = (i) => fmt(dates[a - 1 + i]);
+    function update(l = a, h = b) {
+      $("error").textContent = "";
+      if (l < 1 || h > N || l > h) {
+        $("error").textContent =
+          "Choose a range containing at least one 2020 weekday.";
+        return;
+      }
+      a = l;
+      b = h;
+      cursor = anchor = null;
+      $("start").value = dates[a];
+      $("end").value = dates[b];
+      document.querySelectorAll("[data-q]").forEach((el) => {
+        const [s, e] = quarter(+el.dataset.q);
+        el.setAttribute("aria-pressed", s === a && e === b);
+      });
+      series = active.map((j) => ({
+        ...analyse(rows.slice(a, b + 1).map((r) => r[j])),
+        j,
+      }));
+      $("stats").innerHTML = series
+        .map(({ j, value, worst, low, prior, recovery, growth }) => {
+          const line = growth
+            .map((v, i) =>
+              [
+                (i * 75) / (growth.length - 1),
+                26 -
+                  (23 * (v - Math.min(...growth))) /
+                    (Math.max(...growth) - Math.min(...growth) || 1),
+              ].join(","),
+            )
+            .join(" ");
+          return (
+            '<div class="record"><div class="row"><strong style="color:' +
+            inks[j] +
+            ';font-size:14px">' +
+            names[j] +
+            '</strong><svg width="78" height="29" aria-hidden="true"><polyline fill="none" stroke="' +
+            inks[j] +
+            '" stroke-width="1.4" points="' +
+            line +
+            '"/></svg></div><div class="row"><b>' +
+            value.toFixed(2) +
+            '</b><span class="num">' +
+            signed(value - 100) +
+            '</span></div><div class="row"><small>Biggest drop from a high</small><span class="num">' +
+            signed(worst) +
+            "</span></div><small>" +
+            (low
+              ? "Peak " +
+                day(prior) +
+                " → Low " +
+                day(low) +
+                "<br>" +
+                (recovery < 0
+                  ? "Still below that high"
+                  : "Back to that high on " + day(recovery))
+              : "No decline") +
+            "</small>" +
+            (low
+              ? '<div><button class="show" data-j="' +
+                j +
+                '" aria-pressed="false">Show this drop</button></div>'
+              : "") +
+            "</div>"
+          );
+        })
+        .join("");
+      const best = Math.max(...series.map((s) => s.value)),
+        leaders = series.filter((s) => s.value === best);
+
+      selected = null;
+      $("explain").textContent = "";
+      $("last").textContent = day(b - a + 1);
+      const worst = Math.min(...series.map((t) => t.worst));
+      const losers = series.filter((t) => t.worst === worst);
+      const list = (arr) => arr.map((t) => names[t.j]).join(" and ");
+      $("insight").textContent =
+        worst < 0 &&
+        leaders.length === 1 &&
+        losers.length === 1 &&
+        leaders[0] === losers[0]
+          ? list(leaders) +
+            " finished highest at " +
+            best.toFixed(2) +
+            ", but it also had the biggest drop from a high (" +
+            Math.abs(worst).toFixed(2) +
+            "%)."
+          : list(leaders) +
+            (leaders.length > 1 ? " tied for first" : " finished highest") +
+            " at " +
+            best.toFixed(2) +
+            ". " +
+            (worst === 0
+              ? "None fell below a previous high."
+              : list(losers) +
+                " saw the biggest drop, falling " +
+                Math.abs(worst).toFixed(2) +
+                "% from a previous high.");
+      document.querySelectorAll(".show").forEach(
+        (btn) =>
+          (btn.onclick = () => {
+            const t = series.find((v) => v.j === Number(btn.dataset.j));
+            selected = selected === t ? null : t;
+            document.querySelectorAll(".show").forEach((el) => {
+              const on = selected !== null && el === btn;
+              el.setAttribute("aria-pressed", on);
+              el.textContent = on ? "Clear highlight ×" : "Show this drop";
+            });
+            $("explain").textContent = selected
+              ? names[t.j] +
+                " fell from " +
+                t.growth[t.prior].toFixed(2) +
+                " on " +
+                day(t.prior) +
+                " to " +
+                t.growth[t.low].toFixed(2) +
+                " on " +
+                day(t.low) +
+                ". That " +
+                Math.abs(t.worst).toFixed(2) +
+                "% loss from its high is called a drawdown. " +
+                (t.recovery < 0
+                  ? "It was still below that high at the end."
+                  : "It reached that high again on " + day(t.recovery) + ".")
+              : "";
+            cursor = null;
+            draw();
+            if (selected && innerWidth <= 1000)
+              $("chart").scrollIntoView({ block: "start" });
+          }),
+      );
+      $("period").textContent =
+        "Base " +
+        day(0) +
+        " " +
+        dates[a - 1].slice(0, 4) +
+        "  ·  " +
+        (b - a + 1) +
+        " returns";
+      document
+        .querySelectorAll("#legend button")
+        .forEach((el, j) =>
+          el.setAttribute("aria-pressed", active.includes(j)),
+        );
+      draw();
+    }
+    const label = (
+      x,
+      y,
+      t,
+      anchor = "start",
+      color = "var(--sub)",
+      size = 11,
+    ) =>
+      '<text x="' +
+      x +
+      '" y="' +
+      y +
+      '" text-anchor="' +
+      anchor +
+      '" fill="' +
+      color +
+      '" font-size="' +
+      size +
+      '" font-family="monospace">' +
+      t +
+      "</text>";
+    const line = (x, y, x2, y2, color = "var(--grid)", dash = "") =>
+      '<line x1="' +
+      x +
+      '" y1="' +
+      y +
+      '" x2="' +
+      x2 +
+      '" y2="' +
+      y2 +
+      '" stroke="' +
+      color +
+      '" stroke-dasharray="' +
+      dash +
+      '"/>';
+    let right, n;
+    function draw() {
+      W = $("chart").clientWidth;
+      H = Math.max(405, Math.min(625, innerHeight * 0.57));
+      right = W - (W < 555 ? 54 : 154);
+      n = b - a + 1;
+      X = (i) => 41 + ((right - 41) * i) / n;
+      const svg = $("plot");
+      svg.setAttribute("width", W);
+      svg.setAttribute("height", H);
+      let s = "",
+        ticks = Math.min(n, Math.max(2, Math.floor((right - 41) / 78)));
+      for (let k = 0; k <= ticks; k++) {
+        const i = Math.round((k * n) / ticks),
+          x = X(i);
+        s +=
+          line(x, 36, x, H - 31) +
+          label(x, H - 10, i === 0 ? "Base" : day(i), "middle");
+      }
+      Y = {};
+      for (const key of ["growth", "fall"]) {
+        const g = key === "growth",
+          top = g ? 36 : H * 0.65,
+          bottom = g ? H * 0.54 : H - 31;
+        const all = series.flatMap((t) => t[key]),
+          max = Math.max(...all),
+          min = Math.min(...all);
+        let span = Math.max(max - min, 0.05),
+          lo = min - 0.075 * span,
+          hi = g ? max + 0.075 * span : 0;
+        const y = (v) => bottom - ((bottom - top) * (v - lo)) / (hi - lo);
+        Y[key] = y;
+        s += label(
+          1,
+          top - 15,
+          g
+            ? W < 640
+              ? "Value  ·  Each line starts at 100"
+              : "Value   /   Each line starts at 100. A value of 110 means a 10% gain."
+            : W < 640
+              ? "Drawdown  ·  % below the last high"
+              : "Drawdown   /   How far below its highest value so far? Zero means back at a high.",
+          "start",
+          "var(--fg)",
+          12,
+        );
+        const raw = (hi - lo) / (g ? 5 : 3),
+          unit = 10 ** Math.floor(Math.log10(raw)),
+          step = [1, 2, 2.5, 5, 10].find((t) => t * unit >= raw) * unit;
+        for (let v = Math.ceil(lo / step) * step; v <= hi + 1e-8; v += step) {
+          s +=
+            line(41, y(v), right, y(v)) +
+            label(35, y(v) + 4, Number(v.toFixed(2)), "end");
+        }
+        s += line(
+          41,
+          y(g ? 100 : 0),
+          right,
+          y(g ? 100 : 0),
+          "var(--sub)",
+          "3 4",
+        );
+        const ends = [];
+        for (const t of series) {
+          const j = t.j,
+            pts = t[key].map((v, i) => X(i) + "," + y(v)).join(" ");
+          if (j === 0)
+            s +=
+              '<defs><linearGradient id="shade' +
+              key +
+              '" x2="0" y2="1"><stop stop-color="var(--a)" stop-opacity=".14"/><stop offset="1" stop-color="var(--a)" stop-opacity=".01"/></linearGradient></defs><polygon fill="url(#shade' +
+              key +
+              ')" points="41,' +
+              (g ? bottom : top) +
+              " " +
+              pts +
+              " " +
+              right +
+              "," +
+              (g ? bottom : top) +
+              '"/>';
+          s +=
+            '<polyline fill="none" stroke="' +
+            inks[j] +
+            '" stroke-width="' +
+            (j === 0 ? 2.1 : 1.8) +
+            '" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="' +
+            ["none", "7 4", "1 4"][j] +
+            '" points="' +
+            pts +
+            '"/>';
+          const v = t[key][n];
+          ends.push({ j, v, y: y(v) });
+          if (!g && t.low)
+            s +=
+              '<circle cx="' +
+              X(t.low) +
+              '" cy="' +
+              y(t.worst) +
+              '" r="3.5" fill="' +
+              inks[j] +
+              '"/>';
+        }
+        ends.sort((a, b) => a.y - b.y);
+        if (selected) {
+          const t = selected,
+            c = inks[t.j],
+            x1 = X(t.prior),
+            x2 = X(t.low);
+          s +=
+            '<rect x="' +
+            x1 +
+            '" width="' +
+            (x2 - x1) +
+            '" y="' +
+            top +
+            '" height="' +
+            (bottom - top) +
+            '" fill="' +
+            c +
+            '" opacity=".10"/>';
+          for (const i of [t.prior, t.low]) {
+            s +=
+              line(X(i), top, X(i), bottom, c, "3 4") +
+              '<circle cx="' +
+              X(i) +
+              '" cy="' +
+              y(t[key][i]) +
+              '" r="5" fill="var(--bg)" stroke="' +
+              c +
+              '" stroke-width="2"/>';
+          }
+        }
+        let last = top - 17;
+        ends.forEach(({ j, v, y }, i) => {
+          const pos = Math.min(
+            bottom - 17 * (ends.length - i - 1),
+            Math.max(y, last + 17),
+          );
+          last = pos;
+          s +=
+            line(right, y, right + 7, pos, inks[j]) +
+            label(
+              right + 9,
+              pos + 4,
+              (W < 555 ? "" : names[j] + " ") +
+                v.toFixed(W < 555 ? 1 : 2) +
+                (g ? "" : "%"),
+              "start",
+              inks[j],
+              W < 555 ? 10 : 11,
+            );
+        });
+      }
+      svg.innerHTML = s + '<g id="cross"></g>';
+      inspect(cursor);
+    }
+    function inspect(i) {
+      cursor = i;
+      const tip = $("tip");
+      tip.hidden = i === null;
+      if (i === null) {
+        $("cross").innerHTML = "";
+        return;
+      }
+      let x = X(i),
+        s = line(x, 30, x, H - 30, "var(--sub)", "4 3");
+      if (anchor !== null)
+        s +=
+          '<rect x="' +
+          Math.min(x, X(anchor)) +
+          '" y="30" width="' +
+          Math.abs(x - X(anchor)) +
+          '" height="' +
+          (H - 60) +
+          '" fill="var(--a)" opacity=".13"/>';
+      tip.innerHTML = day(i) + " · Value / Below high";
+      for (const t of series) {
+        for (const key in Y)
+          s +=
+            '<circle cx="' +
+            x +
+            '" cy="' +
+            Y[key](t[key][i]) +
+            '" r="4" fill="' +
+            inks[t.j] +
+            '" stroke="var(--bg)"/>';
+        tip.innerHTML +=
+          '<div style="color:' +
+          inks[t.j] +
+          '">' +
+          names[t.j] +
+          "<span>" +
+          t.growth[i].toFixed(2) +
+          " / " +
+          signed(t.fall[i]) +
+          "</span></div>";
+      }
+      $("cross").innerHTML = s;
+      tip.style.left =
+        Math.max(
+          0,
+          Math.min(
+            W - tip.offsetWidth,
+            x > W / 2 ? x - tip.offsetWidth - 12 : x + 12,
+          ),
+        ) + "px";
+      tip.style.top = "45px";
+    }
+    function quarter(q) {
+      const month = (i) => Number(dates[i].slice(5, 7));
+      if (!q) return [1, N];
+      return [
+        dates.findIndex((_, i) => i && month(i) > 3 * q - 3),
+        dates.findLastIndex((_, i) => month(i) <= 3 * q),
+      ];
+    }
+    names.forEach((name, j) => {
+      const el = document.createElement("button");
+      el.innerHTML =
+        '<i style="--ink:' + inks[j] + ";--line:" + styles[j] + '"></i>' + name;
+      el.onclick = () => {
+        if (active.includes(j) && active.length === 2) {
+          $("error").textContent =
+            "Keep two comparisons visible. Restore the hidden line first.";
+          return;
+        }
+        active = active.includes(j) ? active.filter((v) => v !== j) : [0, 1, 2];
+        update();
+      };
+      $("legend").append(el);
+    });
+    document
+      .querySelectorAll("[data-q]")
+      .forEach((el) => (el.onclick = () => update(...quarter(+el.dataset.q))));
+    for (const id of ["start", "end"]) {
+      $(id).min = dates[1];
+      $(id).max = dates[N];
+    }
+    $("apply").onclick = () => {
+      if (["start", "end"].some((id) => !$(id).value || !$(id).validity.valid))
+        return update(-1, 0);
+      update(
+        dates.findIndex((d) => d >= $("start").value),
+        dates.findLastIndex((d) => d <= $("end").value),
+      );
+    };
+    $("reset").onclick = () => {
+      active = [0, 1, 2];
+      update(1, N);
+    };
+    $("help").onclick = () => $("guide").showModal();
+    $("closeGuide").onclick = () => $("guide").close();
+    const chart = $("chart"),
+      point = (e) =>
+        Math.max(
+          0,
+          Math.min(
+            n,
+            Math.round(
+              ((e.clientX - chart.getBoundingClientRect().left - 41) * n) /
+                (right - 41),
+            ),
+          ),
+        );
+    chart.onpointerdown = (e) => {
+      chart.setPointerCapture(e.pointerId);
+      anchor = point(e);
+      inspect(anchor);
+    };
+    chart.onpointermove = (e) => inspect(point(e));
+    chart.onpointerleave = () => {
+      if (anchor === null) inspect(null);
+    };
+    chart.onpointercancel = () => {
+      anchor = null;
+      inspect(null);
+    };
+    chart.onpointerup = (e) => {
+      if (anchor === null) return;
+      let i = point(e),
+        l = Math.min(anchor, i),
+        h = Math.max(anchor, i);
+      anchor = null;
+      if (h - l >= 2) update(a + l, a + h - 1);
+      else inspect(i);
+    };
+    chart.onkeydown = (e) => {
+      const i = cursor ?? Math.floor(n / 2);
+      if (e.key === "Escape") update(1, N);
+      else if (["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key))
+        inspect(
+          e.key === "Home"
+            ? 0
+            : e.key === "End"
+              ? n
+              : Math.max(0, Math.min(n, i + (e.key === "ArrowRight" ? 1 : -1))),
+        );
+      else if (["+", "=", "-"].includes(e.key)) {
+        const count = Math.max(
+            1,
+            Math.min(N, Math.round(n * (e.key === "-" ? 2 : 0.5))),
+          ),
+          l = Math.min(
+            N - count + 1,
+            Math.max(1, a + i - Math.round(count / 2)),
+          );
+        update(l, l + count - 1);
+      } else return;
+      e.preventDefault();
+    };
+    update();
+    new ResizeObserver(() => {
+      if (chart.clientWidth !== W) requestAnimationFrame(draw);
+    }).observe(chart);
+    window.addEventListener("resize", () => requestAnimationFrame(draw));
+    $("status").textContent = "Illustrative values only";
+  </script>
+</html>

@@ -1,0 +1,11 @@
+[project]
+name = "finlens-private"
+version = "0.4.2"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+  "duckdb==1.4.3", "numpy==2.2.6", "pandas==2.2.3",
+  "fastapi>=0.115,<1", "uvicorn>=0.34,<1"
+]
+
+[tool.uv]
+package = false
