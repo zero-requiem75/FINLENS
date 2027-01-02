@@ -658,7 +658,465 @@ function Rankings({
   );
 }
 
+type LabData = Board & {
+  codes: string[];
+  matrix: (number | null)[][];
+  pair_count: number;
+  mean: number | null;
+  months: {
+    month: string;
+    first: string;
+    last: string;
+    opening: number[];
+    closing: number[];
+    reset: boolean;
+  }[];
+  comparison: Record<
+    Metric,
+    {
+      better: number;
+      worse: number;
+      tied: number;
+      gap_pp: Record<string, number>;
+    } | null
+  >;
+};
+const shorts = [
+  "Nondur.",
+  "Durables",
+  "Manuf.",
+  "Energy",
+  "Tech",
+  "Telecom",
+  "Retail",
+  "Health",
+  "Utilities",
+  "Other",
+];
+function Portfolio({
+  query,
+  result,
+  periods,
+  chart,
+}: {
+  query: Query;
+  result: Result;
+  periods: React.ReactNode;
+  chart: (a: string, b: string) => void;
+}) {
+  const [data, setData] = useState<LabData>(),
+    [error, setError] = useState(""),
+    [pick, setPick] = useState(query.first),
+    [pair, setPair] = useState([4, 8]),
+    [month, setMonth] = useState(0),
+    [tab, setTab] = useState(0);
+  useEffect(() => {
+    const c = new AbortController();
+    setData(undefined);
+    setError("");
+    read(
+      "portfolio?" +
+        new URLSearchParams({ start: query.start, end: query.end }),
+      c.signal,
+    )
+      .then((d: LabData) => {
+        if (c.signal.aborted) return;
+        if (
+          d.first !== result.dates[1] ||
+          d.last !== result.dates.at(-1) ||
+          d.sessions !== result.sessions
+        )
+          throw Error("Dates differ. Restart to verify the data.");
+        setMonth(d.months.length - 1);
+        setData(d);
+        setPair([d.codes.indexOf(query.first), d.codes.indexOf(query.second)]);
+      })
+      .catch((e) => {
+        if (!c.signal.aborted)
+          setError(
+            e instanceof TypeError
+              ? "Connection lost. Restart the launcher."
+              : e.message,
+          );
+      });
+    return () => c.abort();
+  }, [query.start, query.end]);
+  if (error) return <p role="alert">{error}</p>;
+  if (!data) return <p role="status">Checking the monthly basket…</p>;
+  const b = data.rows.Basket,
+    solo = data.rows[pick],
+    m = data.months[month],
+    codes = data.codes;
+  const [x, y] = pair,
+    cor = data.matrix[x][y];
+  const diff = data.comparison.max_drawdown_pct!.gap_pp[pick];
+  const rows: Metric[] = ["return_pct", "volatility_pct", "max_drawdown_pct"];
+  const answers = ["Higher return", "Lower volatility", "Smaller drop"];
+  const show = (v: number | null, k: Metric) =>
+    v === null ? "—" : k === "volatility_pct" ? v.toFixed(2) + "%" : pct(v);
+  const drift = Math.max(0.1, ...m.closing.map((v) => Math.abs(v - 10)));
+  const shade = (n: number | null) =>
+    n === null
+      ? "#202935"
+      : n >= 0
+        ? "rgba(79,221,184," + (0.05 + 0.86 * n) + ")"
+        : "rgba(255,171,96," + (0.05 - 0.86 * n) + ")";
+  return (
+    <div className="lab">
+      <div className="ranktop">
+        {periods}
+        <span>
+          {date(data.first)} – {date(data.last)} ·{" "}
+          {data.sessions.toLocaleString("en-US")}{" "}
+          {data.sessions === 1 ? "session" : "sessions"}
+        </span>
+      </div>
+      <div className="labtabs">
+        {["Risk comparison", "Monthly weights", "Correlation map"].map(
+          (text, i) => (
+            <button
+              key={text}
+              aria-pressed={tab === i}
+              onClick={() => setTab(i)}
+            >
+              {text}
+            </button>
+          ),
+        )}
+      </div>
+      {tab === 0 ? (
+        <section>
+          <article>
+            <div className="labtitle">
+              <h2>Ten industries or one?</h2>
+              <select
+                aria-label="Single industry"
+                value={pick}
+                onChange={(e) => setPick(e.target.value)}
+              >
+                {codes.map((k) => (
+                  <option value={k} key={k}>
+                    {names[k]}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <p className="explain">
+              Start with 100. Put all of it in {names[pick]}, or split it
+              equally across ten industries and restore that split each month.
+            </p>
+            <div className="finish">
+              <span>
+                <i /> Mixed basket <b>{b.final.toFixed(2)}</b>
+              </span>
+              <span>
+                <i /> {names[pick]} <b>{solo.final.toFixed(2)}</b>
+              </span>
+            </div>
+            {rows.map((k) => {
+              const a = b[k],
+                v = solo[k],
+                width = Math.max(Math.abs(a ?? 0), Math.abs(v ?? 0), 0.00001);
+              return (
+                <div className="duo" key={k}>
+                  <div className="row">
+                    <b>{metrics[k]}</b>
+                    <span>
+                      {k === "return_pct"
+                        ? "Higher is better"
+                        : k === "volatility_pct"
+                          ? "Lower means steadier"
+                          : "Closer to zero is better"}
+                    </span>
+                  </div>
+                  {a === null ? (
+                    <p>At least two trading days are needed.</p>
+                  ) : (
+                    [a, v].map((num, i) => (
+                      <div className="measure" key={i}>
+                        <span>{i ? names[pick] : "Mixed basket"}</span>
+                        <div>
+                          <div
+                            style={{
+                              width: (Math.abs(num ?? 0) / width) * 100 + "%",
+                              background: i ? colors[0] : colors[2],
+                            }}
+                          />
+                        </div>
+                        <b>{show(num, k)}</b>
+                      </div>
+                    ))
+                  )}
+                </div>
+              );
+            })}
+            <footer>
+              Bar length shows size within each measure. Check the + or − sign
+              for direction.
+            </footer>
+          </article>
+          <aside className="labside">
+            <label>Diversification</label>
+            <h2>Did the basket help?</h2>
+            <p aria-live="polite">
+              {Math.abs(diff) < 1e-9
+                ? "Both had the same worst drop."
+                : "The basket’s worst fall was " +
+                  Math.abs(diff).toFixed(2) +
+                  " percentage points " +
+                  (diff > 0 ? "smaller" : "larger") +
+                  " than that of " +
+                  names[pick] +
+                  "."}
+            </p>
+            <p>
+              Here’s how often the basket did better than the ten individual
+              industries.
+            </p>
+            {rows.map((k, i) => {
+              const z = data.comparison[k];
+              return (
+                <div key={k} className="wins">
+                  <div className="row">
+                    {answers[i]} <b>{z ? z.better + " / 10" : "Unavailable"}</b>
+                  </div>
+                  {z && (
+                    <>
+                      <div className="ticks">
+                        {Array.from({ length: 10 }, (_, j) => (
+                          <span
+                            key={j}
+                            style={{
+                              background:
+                                j < z.better
+                                  ? colors[0]
+                                  : j < z.better + z.tied
+                                    ? "#aaa"
+                                    : "#394451",
+                            }}
+                          />
+                        ))}
+                      </div>
+                      {z.tied > 0 && <div>{z.tied} tied</div>}
+                    </>
+                  )}
+                </div>
+              );
+            })}
+            <button className="compare" onClick={() => setTab(1)}>
+              See how the split changed →
+            </button>
+          </aside>
+        </section>
+      ) : tab === 1 ? (
+        <section>
+          <article>
+            <div className="labtitle">
+              <h2>How the 10% shares changed</h2>
+              <select
+                aria-label="Month"
+                value={month}
+                onChange={(e) => setMonth(+e.target.value)}
+              >
+                {data.months.map((v, i) => (
+                  <option value={i} key={v.month}>
+                    {date(v.first).replace(/^\d+\s+/, "")}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="scrub">
+              <button
+                disabled={!month}
+                onClick={() => setMonth(month - 1)}
+                aria-label="Previous month"
+              >
+                ←
+              </button>
+              <input
+                aria-label="Move through months"
+                type="range"
+                min={0}
+                max={data.months.length - 1}
+                value={month}
+                disabled={data.months.length < 2}
+                onChange={(e) => setMonth(+e.target.value)}
+              />
+              <button
+                aria-label="Next month"
+                disabled={month === data.months.length - 1}
+                onClick={() => setMonth(month + 1)}
+              >
+                →
+              </button>
+            </div>
+            <div className="weight headrow">
+              <span>Industry</span>
+              <span>Opening</span>
+              <span>Close vs 10% target</span>
+              <span>Closing</span>
+            </div>
+            {codes.map((k, i) => {
+              const v = m.closing[i] - 10,
+                w = (48 * Math.abs(v)) / drift;
+              return (
+                <div className="weight" key={k}>
+                  <span>{names[k]}</span>
+                  <span>{m.opening[i].toFixed(2)}%</span>
+                  <div className="drift">
+                    <div
+                      style={{
+                        left: (v < 0 ? 50 - w : 50) + "%",
+                        width: w + "%",
+                        background: v < 0 ? colors[1] : colors[0],
+                      }}
+                    />
+                  </div>
+                  <span>{m.closing[i].toFixed(2)}%</span>
+                </div>
+              );
+            })}
+          </article>
+          <aside className="labside">
+            <label>Allocation</label>
+            <h2>{date(m.first).replace(/^\d+\s+/, "")}</h2>
+            <p>
+              {date(m.first)} – {date(m.last)}
+            </p>
+            <p>
+              {m.reset
+                ? "Each industry started this month at 10%."
+                : "This selection begins partway through a month. Opening shares include earlier changes."}
+            </p>
+            <p>
+              Industries that grow faster than the basket take up more space in
+              it. This change in share is called weight drift.
+            </p>
+            <p>
+              Bars to the left are below 10%. Bars to the right are above it.
+              The scale adjusts each month.
+            </p>
+            <p>
+              Closing shares are shown before any reset. At the next month’s
+              first session the basket starts at 10% each again.
+            </p>
+            <button className="compare" onClick={() => setTab(2)}>
+              Explore how industries move →
+            </button>
+          </aside>
+        </section>
+      ) : (
+        <section>
+          <article>
+            <h2>Which industries moved together?</h2>
+            <p className="explain">
+              Select a square to compare two industries. The stronger the
+              colour, the stronger their relationship.
+            </p>
+            <div className="mapscroll">
+              <div className="matrix">
+                <span />
+                {codes.map((k, j) => (
+                  <span key={k} title={names[k]}>
+                    {shorts[j]}
+                  </span>
+                ))}
+                {codes.map((k, i) => [
+                  <span key={k} title={names[k]}>
+                    {shorts[i]}
+                  </span>,
+                  ...data.matrix[i].map((v, j) => (
+                    <button
+                      key={k + "-" + j}
+                      disabled={i === j || v === null}
+                      aria-pressed={i === x && j === y}
+                      aria-label={
+                        names[k] +
+                        " and " +
+                        names[codes[j]] +
+                        " " +
+                        ((v === null
+                          ? null
+                          : Math.abs(v) < 0.005
+                            ? "0.00"
+                            : v.toFixed(2)) ?? "unavailable")
+                      }
+                      style={{
+                        background: i === j ? "#1a2129" : shade(v),
+                        color:
+                          i !== j && Math.abs(v ?? 0) > 0.58
+                            ? "#081514"
+                            : "#ecf0f4",
+                      }}
+                      onClick={() => setPair([i, j])}
+                    >
+                      {i === j
+                        ? "·"
+                        : ((v === null
+                            ? null
+                            : Math.abs(v) < 0.005
+                              ? "0.00"
+                              : v.toFixed(2)) ?? "—")}
+                    </button>
+                  )),
+                ])}
+              </div>
+            </div>
+            <div className="legend45">
+              <span>−1 Opposite</span>
+              <span>0 Weak linear link</span>
+              <span>+1 Together</span>
+            </div>
+          </article>
+          <aside className="labside">
+            <label>Daily return correlation</label>
+            <h2>
+              {names[codes[x]]} &amp; {names[codes[y]]}
+            </h2>
+            <div className="score45" aria-live="polite">
+              {cor?.toFixed(3) ?? "—"}
+            </div>
+            <p>
+              {cor === null
+                ? "Correlation needs at least two observations and some variation in both industries."
+                : Math.abs(cor) < 0.1
+                  ? "There was little linear relationship between their daily returns."
+                  : cor > 0
+                    ? "Higher returns in one tended to go with higher returns in the other."
+                    : "Higher returns in one tended to go with lower returns in the other."}
+            </p>
+            <p>
+              {data.mean !== null
+                ? "Average across " +
+                  data.pair_count +
+                  " distinct pairs was " +
+                  data.mean.toFixed(3) +
+                  ". "
+                : ""}
+              Correlation measures how returns move together. It does not
+              measure profit or explain cause.
+            </p>
+            {data.sessions < 20 && (
+              <p>
+                Very few days are selected. Try a longer period before
+                interpreting the numbers.
+              </p>
+            )}
+            <button
+              className="compare"
+              onClick={() => chart(codes[x], codes[y])}
+            >
+              Compare on chart →
+            </button>
+          </aside>
+        </section>
+      )}
+    </div>
+  );
+}
+
 function App() {
+  const [lab, setLab] = useState(false);
   const [rank, setRank] = useState(false);
   const [q, setQ] = useState(initial),
     [pending, setPending] = useState(true),
@@ -776,20 +1234,43 @@ function App() {
       </header>
       <main>
         <nav aria-label="Analysis">
-          <button aria-pressed={!rank} onClick={() => setRank(false)}>
+          <button
+            aria-pressed={!rank && !lab}
+            onClick={() => {
+              setLab(false);
+              setRank(false);
+            }}
+          >
             Chart explorer
           </button>
-          <button aria-pressed={rank} onClick={() => setRank(true)}>
+          <button
+            aria-pressed={rank}
+            onClick={() => {
+              setLab(false);
+              setRank(true);
+            }}
+          >
             Industry rankings
+          </button>
+          <button
+            aria-pressed={lab}
+            onClick={() => {
+              setLab(true);
+              setRank(false);
+            }}
+          >
+            Portfolio Lab
           </button>
         </nav>
         <div className="top">
           <div>
             <label>Industry explorer &nbsp; / &nbsp; 2000–2025</label>
             <h1>
-              {rank
-                ? "How did the ten industries compare?"
-                : "What happened to 100?"}
+              {lab
+                ? "Did spreading the risk help?"
+                : rank
+                  ? "How did the ten industries compare?"
+                  : "What happened to 100?"}
             </h1>
           </div>
           <form
@@ -825,7 +1306,18 @@ function App() {
         )}
         {result && (
           <>
-            {rank ? (
+            {lab ? (
+              <Portfolio
+                query={current}
+                result={result}
+                periods={periods}
+                chart={(first, second) => {
+                  change({ first, second, basket: true });
+                  setLab(false);
+                  window.scrollTo(0, 0);
+                }}
+              />
+            ) : rank ? (
               <Rankings
                 key={current.start + current.end}
                 query={current}

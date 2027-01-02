@@ -536,3 +536,218 @@ nav button[aria-pressed="true"] {
     font-size: 12px;
   }
 }
+.labtabs,
+.labtitle,
+.scrub,
+.legend45,
+.finish {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.labtabs {
+  margin: 0 0 14px;
+}
+.labtabs [aria-pressed="true"] {
+  color: var(--mint);
+  border-color: #367c70;
+  background: #132725;
+}
+.labtitle,
+.legend45 {
+  justify-content: space-between;
+}
+.labside {
+  display: block;
+  color: var(--sub);
+  line-height: 1.55;
+}
+.labside h2 {
+  margin: 10px 0 16px;
+  color: white;
+}
+.labside p {
+  margin: 15px 0;
+}
+.labside .row b {
+  color: #eef2f6;
+}
+.finish {
+  gap: 20px;
+  font-size: 14px;
+}
+.finish b {
+  margin-left: 5px;
+  font: 23px Georgia;
+}
+.finish i {
+  margin-right: 7px;
+}
+.finish span + span i {
+  border-top: 3px solid var(--mint);
+}
+.duo {
+  padding: 15px 0 8px;
+  border-top: 1px solid var(--edge);
+  margin-top: 12px;
+}
+.duo .row span {
+  font: 12px Arial;
+  color: var(--sub);
+}
+.measure,
+.weight {
+  display: grid;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+  grid-template-columns: 160px 1fr 77px;
+  margin-top: 11px;
+}
+.measure b,
+.weight span:not(:first-child) {
+  text-align: right;
+  font: 13px monospace;
+}
+.measure > div {
+  background: #1d2630;
+}
+.measure > div > div {
+  height: 9px;
+}
+.wins {
+  margin: 19px 0;
+}
+.ticks {
+  display: flex;
+  gap: 4px;
+  margin-top: 6px;
+}
+.ticks span {
+  height: 7px;
+  flex: 1;
+}
+.scrub {
+  margin: 16px 0;
+}
+.scrub input {
+  flex: 1;
+  accent-color: var(--mint);
+  min-width: 60px;
+}
+.weight {
+  grid-template-columns: 175px 70px 1fr 70px;
+  border-top: 1px solid var(--edge);
+  padding: 10px 0;
+  margin: 0;
+}
+.weight.headrow span {
+  font: 12px Arial;
+  color: var(--sub);
+}
+.weight.headrow span:nth-child(3) {
+  text-align: center;
+}
+.drift {
+  position: relative;
+  height: 12px;
+  background: #182029;
+}
+.drift:before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  height: 20px;
+  top: -4px;
+  background: #758494;
+  width: 1px;
+}
+.drift div {
+  position: absolute;
+  height: 100%;
+}
+.mapscroll {
+  overflow: auto;
+}
+.matrix {
+  display: grid;
+  grid-template-columns: 64px repeat(10, minmax(51px, 1fr));
+  min-width: 610px;
+  gap: 3px;
+}
+.matrix span {
+  font: 11px Arial;
+  align-self: center;
+  text-align: center;
+  color: #c1cfdb;
+  padding: 5px 0;
+}
+.matrix button {
+  border: 0;
+  border-radius: 2px;
+  font: 12px monospace;
+  padding: 10px 0;
+}
+.matrix button[aria-pressed="true"],
+.matrix button:enabled:hover {
+  outline: 2px solid white;
+  outline-offset: -2px;
+}
+.matrix button:focus-visible {
+  outline: 2px dashed white;
+  outline-offset: -3px;
+}
+.legend45 {
+  margin: 12px 0;
+  font: 12px Arial;
+  color: var(--sub);
+  border-top: 5px solid;
+  border-image: linear-gradient(90deg, #ffb670, #1b222b, #58e3be) 1;
+  padding-top: 7px;
+}
+.score45 {
+  font: 42px Georgia;
+  color: var(--mint);
+}
+@media (max-width: 680px) {
+  nav {
+    gap: 12px;
+  }
+  nav button {
+    font-size: 11px;
+  }
+  .measure {
+    grid-template-columns: 32% 1fr 70px;
+    gap: 6px;
+  }
+  .weight {
+    grid-template-columns: 29% 50px 1fr 50px;
+    gap: 5px;
+  }
+  .weight > span,
+  .weight span:not(:first-child) {
+    font-size: 11px;
+  }
+  .labtabs {
+    gap: 4px;
+  }
+  .labtabs button {
+    font-size: 11px;
+  }
+  .matrix span:nth-child(11n + 1) {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background: #0d1116;
+  }
+  .legend45 {
+    font-size: 10px;
+  }
+  .labside {
+    padding: 15px;
+  }
+  .labtitle h2 {
+    font-size: 22px;
+  }
+}

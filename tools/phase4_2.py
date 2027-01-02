@@ -57,7 +57,7 @@ def issue(exc):
 
 
 def export(r):
-    folder = ROOT / "reports" / {"4.2":"api_42", "4.3":"explorer_43", "4.4":"rankings_44"}[r["milestone"]]
+    folder = ROOT / "reports" / {"4.2":"api_42", "4.3":"explorer_43", "4.4":"rankings_44", "4.5":"portfolio_45"}[r["milestone"]]
     line = f"FINLENS {r['milestone']} / {r['mode']} / {r['status']} / {r['stage']}"
     if r.get("progress_write"):
         line += " / progress log pending"

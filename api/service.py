@@ -139,4 +139,15 @@ def create(snapshot, port, token, stamp=None, shell=None):
         except ValueError:
             raise HTTPException(422, "Invalid study window")
 
+    @app.get("/v1/portfolio")
+    def portfolio(request: Request, start: str="2020-01-01", end: str="2020-12-31"):
+        from portfolio import report
+        params = request.query_params
+        if set(params)-{"start","end"} or len(params.multi_items()) != len(set(params)):
+            raise HTTPException(422, "Invalid parameters")
+        try:
+            return report(snapshot,start,end)
+        except ValueError:
+            raise HTTPException(422, "Invalid study window")
+
     return app
